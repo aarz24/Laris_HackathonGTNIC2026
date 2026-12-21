@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 475 232" fill="none">
+  <defs>
+    <path id="leaf" d="M0 0C-28-39-8-75 0-80 14-69 24-28 0 0Z"/>
+    <g id="frond" stroke-linecap="round">
+      <use href="#leaf" fill="currentColor"/>
+      <path d="M0-1Q-4-29 0-72M-2-18l-9-14m9 2 10-14m-10 1-7-11m7 0 6-9" stroke="#104638" stroke-width="1.8"/>
+    </g>
+    <g id="beans" stroke="#0a392d" stroke-width="2.3">
+      <ellipse rx="13" ry="8" fill="#c87535"/>
+      <path d="M-11 3C-4-7 3 5 11-3" stroke-linecap="round"/>
+      <path d="M-8-3Q-4-7 2-6" stroke="#ffc779" stroke-width="1.4"/>
+    </g>
+    <path id="star" d="M0-13C1-3 3-1 10 0 3 1 1 3 0 13-1 3-3 1-10 0-3-1-1-3 0-13Z" fill="#ffdc90"/>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V5" stroke="#103b31" stroke-opacity=".46" stroke-width="2"/>
+    </pattern>
+    <pattern id="dot" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".85" fill="#85482c" opacity=".36"/>
+    </pattern>
+    <clipPath id="glass"><path d="M130 83Q185 68 244 83L233 191Q198 208 141 194Z"/></clipPath>
+    <g id="ice" stroke="#552b20" stroke-width="2" stroke-linejoin="round">
+      <path d="M-14-5-6-13 13-10 16 5 6 13-11 9Z" fill="#dc8842"/>
+      <path d="M-14-5 4-1 13-10M4-1 6 13" fill="#ffcf8e"/>
+      <path d="m-9-5 11 2m-4-7 8 1" stroke="#fff1bd" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <!-- Hand-printed café still life -->
+  <g stroke="#8dc899" opacity=".25">
+    <path d="M-8 190Q6 115 85 87T173-6M-8 202Q9 121 86 95T182-6M-8 216Q10 130 88 103T191-6M-8 232Q10 140 91 111T200-6M-8 251Q10 149 93 120T209-6"/>
+    <path d="M489-4Q373 10 377 99T287 246M489 4Q382 18 386 100T297 246M489 12Q391 26 395 102T307 246M489 20Q400 34 404 104T317 246M489 28Q409 42 413 106T327 246"/>
+  </g>
+  <ellipse cx="248" cy="202" rx="168" ry="14" fill="#082e26"/>
+  <ellipse cx="240" cy="199" rx="127" ry="12" fill="#286049"/>
+  <g color="#51a97e">
+    <use href="#frond" transform="translate(137 187) rotate(-60) scale(1.15)"/>
+    <use href="#frond" transform="translate(136 169) rotate(-26) scale(1.25)"/>
+    <use href="#frond" transform="translate(137 186) rotate(-89) scale(.75)" color="#d9ca61"/>
+    <use href="#frond" transform="translate(321 182) rotate(16) scale(1.58)" color="#65bb86"/>
+    <use href="#frond" transform="translate(326 184) rotate(52) scale(1.42)" color="#438965"/>
+    <use href="#frond" transform="translate(321 190) rotate(76) scale(.96)" color="#9acf86"/>
+  </g>
+  <g stroke="#0b352b" stroke-width="3" stroke-linejoin="round" transform="rotate(7 289 182)">
+    <path d="M222 72 250 39V25H319V39L342 72V183L314 197H222Z" fill="#fff2d3"/>
+    <path d="M222 72H311L319 39H250Z" fill="#ffd28a"/>
+    <path d="M311 72 319 39 342 72V183L311 197Z" fill="#eab263"/>
+    <path d="M311 72 329 61 342 72M329 61 319 39M250 39H319"/>
+    <path d="M311 72 342 72V183L311 197Z" fill="url(#hatch)" stroke="none"/>
+    <path d="M225 81H311M225 180H311M254 31H314" stroke-width="2"/>
+    <path d="M229 169Q255 138 283 159T311 143V180H229" fill="#65ac85" stroke-width="2"/>
+    <g fill="#0c4637" stroke="none" transform="translate(271 117)">
+      <path id="petal" d="M1-1Q-1-19 15-16 18-1 1-1"/>
+      <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(270)"/>
+    </g>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M124 79Q184 60 250 79L239 195Q224 216 136 201Z" fill="#fcf1ce" stroke="#11352a" stroke-width="4"/>
+    <g clip-path="url(#glass)">
+      <path fill="#ffdf9a" d="M125 71H256V209H125Z"/>
+      <path d="M121 83H255V157Q226 145 211 174T162 163Q154 142 132 162Z" fill="#e99a4d"/>
+      <path d="M131 110Q148 136 174 125T199 148T224 138T246 125L255 69H123Z" fill="#9e502a"/>
+      <path d="M120 75H254L237 115Q223 96 204 111T160 107T132 120Z" fill="#623321"/>
+      <path d="M128 157Q163 123 175 164C185 195 209 173 215 163Q229 139 244 165L239 206H124Z" fill="#fff3cd"/>
+      <path d="M133 180Q150 146 168 170T206 186T239 159L235 207H133Z" fill="url(#dot)"/>
+      <path d="M152 114Q161 140 179 139T197 156M239 133Q220 128 212 147" stroke="#fec474" stroke-width="4"/>
+      <path d="M149 101 155 164M228 117 224 158" stroke="#fff9de" stroke-width="6" opacity=".76"/>
+      <path d="M132 184Q190 200 238 181V207H132Z" fill="#d4833a" opacity=".65"/>
+    </g>
+    <path d="M137 198Q186 211 235 198" stroke="#f7c171" stroke-width="3"/>
+    <ellipse cx="187" cy="81" rx="63" ry="14" fill="#753a21" stroke="#0d3529" stroke-width="3"/>
+    <path d="M204 77 228 10 240 13 215 80" fill="#e58842" stroke="#10382c" stroke-width="3"/>
+    <path d="m219 36 10 8m-15 6 10 8m-15 6 10 8m5-50 10 8" stroke="#ffebba" stroke-width="5"/>
+    <use href="#ice" transform="translate(150 77) rotate(-15) scale(.92)"/>
+    <use href="#ice" transform="translate(176 70) rotate(4)"/>
+    <use href="#ice" transform="translate(222 77) rotate(15) scale(.92)"/>
+    <use href="#ice" transform="translate(194 80) rotate(-21)"/>
+    <path d="M126 81C127 98 237 102 248 82" stroke="#fff2ce" stroke-width="3"/>
+  </g>
+  <use href="#beans" transform="translate(117 207) rotate(-20)"/>
+  <use href="#beans" transform="translate(268 209) rotate(36)"/>
+  <use href="#beans" transform="translate(295 211) rotate(-14)"/>
+  <use href="#star" transform="translate(88 62)"/><use href="#star" transform="translate(384 58) scale(.86)"/>
+  <use href="#star" transform="translate(417 99) scale(.58)"/><use href="#star" transform="translate(49 136) scale(.5)"/>
+  <g stroke="#ffdc90" stroke-width="3" stroke-linecap="round">
+    <path d="m152 48-13-11m27 4-4-19m19 19 5-11"/>
+  </g>
+</svg>

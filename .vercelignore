@@ -18,6 +18,10 @@ coverage
 .agents
 .codex
 .aws
+supabase/.temp
+supabase/.branches
+supabase/config.toml
+supabase/.gitignore
 *.tsbuildinfo
 *.log
 
@@ -27,6 +31,7 @@ deliverables
 proposal
 plans
 vibe_images
+pengumpulan karya
 *.pdf
 *.md
 

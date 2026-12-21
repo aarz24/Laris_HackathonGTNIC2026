@@ -42,6 +42,7 @@ yarn-error.log*
 /proposal/
 /deliverables/
 /docs/hackathon/
+/docs/slay-hacks/entry.md
 /.qoder/
 /implementation_plan.md
 /PRD_Laris_GTNIC2026.md

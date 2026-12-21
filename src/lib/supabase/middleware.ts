@@ -6,8 +6,8 @@ import { isCloudConfigured, supabaseKey, supabaseUrl } from "@/lib/env";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!isCloudConfigured) return response;
-  // The browser-only demo must remain usable when cloud auth is unavailable.
-  if (request.nextUrl.pathname === "/demo") return response;
+  // Both public demos work independently of cloud authentication.
+  if (["/demo", "/showcase"].includes(request.nextUrl.pathname)) return response;
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
