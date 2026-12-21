@@ -1,0 +1,166 @@
+1
+00:00:00,260 --> 00:00:02,396
+Nine iced milk coffees.
+
+2
+00:00:02,441 --> 00:00:04,163
+Enough milk for eight.
+
+3
+00:00:04,208 --> 00:00:06,483
+What would you say to the customer?
+
+4
+00:00:06,528 --> 00:00:10,070
+I built this Laris AI
+demo for that moment.
+
+5
+00:00:10,115 --> 00:00:12,510
+Let’s try the order in English.
+
+6
+00:00:12,555 --> 00:00:16,928
+In Indonesia, we call this drink
+es kopi susu.
+
+7
+00:00:16,973 --> 00:00:19,114
+Now switch to Indonesian.
+
+8
+00:00:19,159 --> 00:00:21,590
+Sembilan es kopi susu.
+
+9
+00:00:21,635 --> 00:00:25,977
+Same nine drinks.
+Let’s check the kitchen.
+
+10
+00:00:26,022 --> 00:00:29,925
+Each cup needs 150 milliliters of milk.
+
+11
+00:00:29,970 --> 00:00:31,865
+We can make eight of the nine.
+
+12
+00:00:31,910 --> 00:00:35,799
+That leaves us 150 milliliters short.
+
+13
+00:00:35,844 --> 00:00:38,745
+Would anyone like an Americano instead?
+
+14
+00:00:38,790 --> 00:00:42,158
+Laris checks every ingredient
+for the revised order,
+
+15
+00:00:42,192 --> 00:00:45,521
+right down to the coffee beans
+and the last cup.
+
+16
+00:00:45,566 --> 00:00:48,564
+Eight iced milk coffees
+and one Americano
+
+17
+00:00:48,602 --> 00:00:52,821
+bring the total down from 225,000
+
+18
+00:00:52,866 --> 00:00:56,517
+to 222,000 rupiah.
+
+19
+00:00:56,562 --> 00:01:00,206
+Let’s ask the customer
+before making the change.
+
+20
+00:01:00,251 --> 00:01:03,636
+The customer agrees, so I confirm.
+
+21
+00:01:03,681 --> 00:01:06,848
+The café has used
+the last of its fresh milk.
+
+22
+00:01:06,893 --> 00:01:12,067
+This is a simulated sale.
+No money changes hands.
+
+23
+00:01:12,112 --> 00:01:14,694
+Let’s start fresh
+with a different order.
+
+24
+00:01:14,739 --> 00:01:18,463
+I can also tap the menu
+to add two matcha lattes
+
+25
+00:01:18,508 --> 00:01:20,531
+and one butter croissant.
+
+26
+00:01:20,576 --> 00:01:23,971
+This time there’s enough stock
+for all three items.
+
+27
+00:01:24,016 --> 00:01:27,960
+I can review the quantities
+and total before I confirm.
+
+28
+00:01:28,005 --> 00:01:29,715
+Here’s how it works.
+
+29
+00:01:29,760 --> 00:01:33,299
+A local parser reads orders
+in both languages.
+
+30
+00:01:33,344 --> 00:01:38,107
+Laris checks stock against recipes
+and looks up menu prices.
+
+31
+00:01:38,152 --> 00:01:42,875
+When enabled, Google Gemini
+considers the customer’s preferences
+
+32
+00:01:42,920 --> 00:01:46,797
+and recommends a swap
+that already passed those checks.
+
+33
+00:01:46,842 --> 00:01:49,522
+The cashier makes the final call.
+
+34
+00:01:49,567 --> 00:01:54,022
+Team Forecast built
+the original Laris for GTNIC.
+
+35
+00:01:54,067 --> 00:01:57,428
+My solo contribution
+is this bilingual demo
+
+36
+00:01:57,473 --> 00:02:00,620
+that helps cashiers resolve shortages.
+
+37
+00:02:00,665 --> 00:02:04,955
+Try your own order. No account needed.
