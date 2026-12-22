@@ -8,10 +8,12 @@
   border-radius: 999px;
 }
 .switcher.switcher button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 60px;
+  height: 32px;
   padding: 0;
   min-height: 0;
   border: 0;
@@ -21,7 +23,17 @@
   background: transparent;
   cursor: pointer;
 }
+.flag {
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(20 52 41 / 15%);
+}
 .switcher.switcher button:hover { background: #e3eee6; }
 .switcher.switcher button[aria-pressed="true"] { background: #086346; color: white; }
+.switcher button[aria-pressed="true"] .flag { box-shadow: 0 0 0 1px rgb(255 255 255 / 30%); }
 .switcher.switcher button:focus-visible { outline: 2px solid #128562; outline-offset: 2px; }
+@media (max-width: 515px) {
+  .switcher.switcher button { width: 36px; }
+  .code { display: none; }
+}
 @media print { .switcher { display: none; } }
