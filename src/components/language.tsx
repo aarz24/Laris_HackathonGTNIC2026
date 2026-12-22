@@ -39,13 +39,37 @@ export function useLanguage() {
   return value;
 }
 
+function LanguageFlag({ code }: { code: Language }) {
+  return (
+    <svg className={styles.flag} width="21" height="14" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+      {code === "en" ? (
+        <>
+          <path fill="#012169" d="M0 0h30v20H0z" />
+          <path stroke="#fff" strokeWidth="4" d="M0 0l30 20M30 0 0 20" />
+          <path fill="#c8102e" d="M0 0 15 10v1.6L0 1.6ZM0 20 15 10v1.6L0 21.6ZM30 20 15 10V8.4L30 18.4ZM30 0 15 10V8.4L30 -1.6Z" />
+          <path stroke="#fff" strokeWidth="6.67" d="M15 0v20M0 10h30" />
+          <path stroke="#c8102e" strokeWidth="4" d="M15 0v20M0 10h30" />
+        </>
+      ) : (
+        <>
+          <path fill="#e70011" d="M0 0h30v10H0z" />
+          <path fill="#fff" d="M0 10h30v10H0z" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function LanguageSwitch({ className }: { className?: string }) {
   const { lang, t, setLanguage } = useLanguage();
   return <div className={[styles.switcher, className].filter(Boolean).join(" ")} role="group" aria-label={t("Bahasa", "Language")}>
     {(["en", "id"] as const).map(code => {
       const label = code === "en" ? "Switch to English" : "Gunakan Bahasa Indonesia";
       return <button key={code} type="button" lang={code} title={label} aria-label={label}
-        aria-pressed={lang === code} onClick={() => setLanguage(code)}>{code.toUpperCase()}</button>;
+        aria-pressed={lang === code} onClick={() => setLanguage(code)}>
+        <LanguageFlag code={code} />
+        <span className={styles.code}>{code.toUpperCase()}</span>
+      </button>;
     })}
   </div>;
 }

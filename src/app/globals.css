@@ -4109,6 +4109,13 @@ h1 {
   .sidebar .brand { padding-right: 40px; }
   .toast { left: 50%; }
 }
+@media (max-width: 389px) {
+  .topbar { padding-inline: 6px; gap: 4px; }
+  .topbar :is(.mobile-menu, .global-search, .help-entry, .icon-button, .profile-button) {
+    min-width: 36px;
+    width: 36px;
+  }
+}
 @media (max-width: 640px) {
   .page-heading, .overview-section-title { gap: 14px; }
   .list-toolbar, .pos-toolbar { flex-wrap: wrap; }
