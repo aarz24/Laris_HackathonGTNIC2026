@@ -840,7 +840,7 @@ function componentLifecycleHarness(reproduceOldCleanup = false) {
   const overviewClicks: ts.Expression[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isJsxElement(node) && node.openingElement.tagName.getText(tree) === "button"
-      && node.children.some(child => ts.isJsxExpression(child) && child.expression?.getText(tree) === 'ui("Cari peluang lainnya")')) {
+      && node.children.some(child => ts.isJsxExpression(child) && child.expression?.getText(tree) === 'ui("Tanya soal menu terlaris")')) {
       const attribute = node.openingElement.attributes.properties.find(item => ts.isJsxAttribute(item) && item.name.getText(tree) === "onClick");
       assert.ok(attribute && ts.isJsxAttribute(attribute) && attribute.initializer && ts.isJsxExpression(attribute.initializer));
       assert.ok(attribute.initializer.expression);
@@ -911,7 +911,7 @@ function componentLifecycleHarness(reproduceOldCleanup = false) {
     return { open, close, askAssistant, resetDemo, handleVoiceParse, replaceVoiceText, startVoice, stopVoice, confirmVoiceOrder, applyVoiceProductNote, overview: ${overviewClicks[0].getText(tree)} };
   })`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const createHandlers = runInNewContext(javascript, {
-    lang: "id", locale: "id-ID", ui: (text: string) => text, nameOf: (name: string) => name,
+    lang: "id", locale: "id-ID", period: "today", ui: (text: string) => text, nameOf: (name: string) => name,
     ...setters, aiRequests, scanRequests, speech, audioRecording, voiceRevision, voiceConsumedGuard, voicePreview, Error,
     createVoiceRecording, voiceAudioPayload, AiHttpError: requests.AiHttpError,
     ...voice, getStock: data.getStock,

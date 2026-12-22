@@ -16,7 +16,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/lib/language.test.ts src/lib/laris-data.test.ts src/lib/laris-guide.test.ts src/lib/ai-reliability.test.ts src/lib/cloud-readiness.test.ts scripts/cloud-check.test.ts src/lib/qris.test.ts src/lib/qris-actions.test.ts scripts/qris-db.test.ts src/lib/order-recovery.test.ts src/lib/showcase-order.test.ts",
+    "test": "node --test --experimental-strip-types src/lib/language.test.ts src/lib/overview.test.ts src/lib/laris-data.test.ts src/lib/laris-guide.test.ts src/lib/ai-reliability.test.ts src/lib/cloud-readiness.test.ts scripts/cloud-check.test.ts src/lib/qris.test.ts src/lib/qris-actions.test.ts scripts/qris-db.test.ts src/lib/order-recovery.test.ts src/lib/showcase-order.test.ts",
     "check:cloud": "node --experimental-strip-types scripts/cloud-check.ts",
     "db:seed": "node --experimental-strip-types --env-file=.env scripts/seed.ts",
     "test:rls": "node --test --experimental-strip-types --env-file=.env scripts/rls.test.ts",

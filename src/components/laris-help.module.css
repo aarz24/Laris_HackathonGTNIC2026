@@ -138,7 +138,19 @@
 .tour::backdrop { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
 .spotlight { position: fixed; pointer-events: none; border: 3px solid var(--saffron); border-radius: var(--radius-md); box-shadow: 0 0 0 9999px color-mix(in srgb, var(--foreground) 12%, transparent); }
 .tourPanel { position: absolute; right: 24px; bottom: 24px; width: 420px; max-width: calc(100% - 48px); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-paper); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 22px 24px 0; box-shadow: var(--shadow-modal); }
-.tourPanelTop { top: 24px; bottom: auto; }
+.quickTour { display: inline-flex; align-items: center; }
+.quickTour button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: transparent;
+  color: var(--green-dark);
+  font-weight: 650;
+  border-radius: 6px;
+}
+.quickTour button:last-child { color: var(--text-secondary); }
+.quickTour button:hover { background: var(--green-light); }
 .tourCopy { flex-shrink: 0; min-width: 0; overflow-wrap: anywhere; }
 .tourHeading, .progress, .safety, .tourActions, .skip, .tourFooter { flex-shrink: 0; }
 .tourHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -217,7 +229,6 @@
   .welcome .actions { flex-direction: column; align-items: stretch; }
   .welcome :global(.button) { font-size: 11px; }
   .tourPanel { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; max-width: none; max-height: 60dvh; padding: 14px 18px 0; border-radius: var(--radius-lg); }
-  .tourPanelTop { top: 10px; bottom: auto; }
   .tourHeading .eyebrow { font-size: 8px; }
   .progress { margin: 12px 0 16px; height: 4px; }
   .location { font-size: 9px; margin-bottom: 10px; }
