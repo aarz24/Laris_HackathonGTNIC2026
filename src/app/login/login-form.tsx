@@ -1,98 +1,103 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useActionState } from "react";
-import { ArrowRight, Check, Coffee, Gavel, LoaderCircle, LockKeyhole, Mail, ShieldCheck, Sparkles } from "lucide-react";
-import { CafeIllustration, LarisMark } from "@/components/laris-visuals";
+import { useActionState, useState } from "react";
+import { ArrowRight, ArrowUpRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { LarisMark } from "@/components/laris-visuals";
 import { LanguageSwitch, useLanguage } from "@/components/language";
 import { judgeSignInAction, signInAction, type LoginState } from "./actions";
 import styles from "./login.module.css";
 
-export default function LoginForm({ initialError, cloudConfigured, demoAvailable }: { initialError?: LoginState["error"]; cloudConfigured: boolean; demoAvailable: boolean }) {
+type LoginProps = {
+  initialError?: LoginState["error"];
+  cloudConfigured: boolean;
+  demoAvailable: boolean;
+};
+
+export default function LoginForm({ initialError, cloudConfigured, demoAvailable }: LoginProps) {
   const { lang, t } = useLanguage();
   const [state, signIn, signingIn] = useActionState<LoginState, FormData>(signInAction, { error: initialError });
   const [judgeState, judgeSignIn, judgePending] = useActionState<LoginState>(judgeSignInAction, {});
-  const error = judgeState.error || state.error;
+  const [visible, setVisible] = useState(false);
   const busy = signingIn || judgePending;
 
   return (
     <main className={`${styles.page} ${styles.loginPage}`} id="main-content">
-      <section className={styles.brand} aria-label={t("Tentang Laris", "About Laris")}>
-        <div className={styles.brandTop}><LarisMark /><span>Laris</span></div>
-        <div className={styles.brandCopy}>
-          <span className={styles.pill}><Sparkles size={13} />{t("Partner tumbuh UMKM", "Built for small businesses")}</span>
-          <h2>{t("Ramai kedainya.", "A busy café.")}<br /><em>{t("Rapi kelolanya.", "A smooth shift.")}</em></h2>
-          <p>{t("Dari pesanan pertama sampai laporan harian. Kasir, bahan, dan pelanggan tercatat dalam satu tempat.", "Track sales, ingredients and customers in one place, from the first order to the daily report.")}</p>
+      <section className={styles.access} aria-labelledby="login-title">
+        <div className={styles.identity}>
+          <div className={styles.wordmark}><LarisMark />Laris</div>
+          <LanguageSwitch />
         </div>
-        <div className={styles.illustration} aria-hidden="true">
-          <div className={styles.cafeScene}>
-            <span className={styles.sceneCaption}>{t("CERITA BESAR, DARI KEDAI KECIL", "BIG STORIES FROM SMALL CAFÉS")}</span>
-            <CafeIllustration />
-            <span className={styles.sceneNote}><span><Check size={16} /></span>{t("Pesanan, stok, laporan.", "Orders, stock, reports.")}<br />{t("Semuanya nyambung.", "All connected.")}</span>
-          </div>
-        </div>
-        <ul className={styles.trust}>
-          <li><ShieldCheck size={15} />{t("Data terpisah per usaha", "Separate data for each business")}</li>
-          <li><LockKeyhole size={15} />{t("Akses sesuai peran tim", "Access by team role")}</li>
-        </ul>
-      </section>
 
-      <section className={styles.panel}>
-        <div className={styles.card}>
-          <div className={styles.cardTop}>
-            <span className={styles.entryEyebrow}>{t("USAHA TUMBUH, BARENG LARIS", "GROW WITH LARIS")}</span>
-            <LanguageSwitch />
-          </div>
-          <h1>{t("Selamat datang.", "Welcome.")}</h1>
-          <p className={styles.lead}>{t("Kedai siap dibuka. Mulai dari sini.", "Ready to open your café? Start here.")}</p>
-          <div className={styles.demoEntry}>
-            <div className={styles.demoHeading}><span className={styles.demoIcon}><Coffee size={20} /></span><h2>{t("Kenalan dulu dengan Laris", "Explore Laris")}</h2><span className={styles.demoBadge}>{t("Tanpa akun", "No account needed")}</span></div>
-            <p>{t("Coba kasir, cek stok, dan lihat laporan di kedai contoh yang sudah siap.", "Try the register, check inventory and view reports in a sample café.")}</p>
-            <Link className={`${styles.submit} ${styles.demoPrimary}`} href="/demo" aria-describedby="demo-entry-note">{t("Coba demo Kopi Senja", "Try the Kopi Senja demo")}<ArrowRight size={18} /></Link>
-          </div>
-          <p id="demo-entry-note" className={styles.demoNote}>{t("Data contoh hanya di browser ini, terpisah dari akun. Tur bisa diulang dan demo bisa dimulai ulang.", "Demo data stays in this browser, separate from your account. You can replay the tour or reset the demo anytime.")}</p>
-          <div className={styles.divider}><span>{t("untuk usaha sendiri", "for your business")}</span></div>
-
-          {!cloudConfigured ? (
-            <>
-              <h2 className={styles.accountHeading}>{t("Akun usaha", "Business account")}</h2>
-              <p className={styles.notice} role="status">{t("Login dan penyimpanan cloud belum tersedia di lingkungan ini. Demo lokal tetap bisa dicoba tanpa akun.", "Sign-in and cloud storage are unavailable here. You can still try the local demo without an account.")}</p>
-              <p className={styles.signup}><Link href="/register">{t("Lihat pendaftaran akun", "View registration")}</Link></p>
-            </>
-          ) : (
-            <>
-              <h2 className={styles.accountHeading}>{t("Masuk ke akun usaha", "Sign in to your business account")}</h2>
-              <p className={styles.accountNote}>{t("Lanjutkan hari baikmu bersama tim.", "Pick up where your team left off.")}</p>
-              <form action={signIn} noValidate>
-                <label className={styles.field}>
-                  <span>Email</span>
-                  <div className={styles.inputWrap}><Mail size={16} /><input id="login-email" name="email" type="email" autoComplete="email" required defaultValue={state.email} placeholder={t("nama@usaha.id", "name@business.com")} /></div>
-                </label>
-                <label className={styles.field}>
-                  <span>{t("Kata sandi", "Password")}</span>
-                  <div className={styles.inputWrap}><LockKeyhole size={16} /><input id="login-password" name="password" type="password" autoComplete="current-password" required minLength={6} placeholder="••••••••" /></div>
-                </label>
-                <div className={styles.formMeta}><Link href="/forgot-password">{t("Lupa kata sandi?", "Forgot your password?")}</Link></div>
-                {error && <p className={styles.error} role="alert">{error[lang]}</p>}
-                <button id="login-submit" className={`${styles.submit} ${styles.accountSubmit}`} disabled={busy}>
-                  {signingIn ? <LoaderCircle size={16} className={styles.spin} /> : null}{t("Masuk ke akun", "Sign in")}
-                </button>
-              </form>
-              <p className={styles.signup}>{t("Belum punya akun?", "New to Laris?")} <Link href="/register">{t("Daftar dan buat workspace", "Create your workspace")}</Link></p>
-              {demoAvailable && (
-                <form action={judgeSignIn} className={styles.judgeSection}>
-                  <button id="judge-login" className={styles.judge} disabled={busy} aria-describedby="judge-entry-note">
-                    <span className={styles.judgeIcon}>{judgePending ? <LoaderCircle size={18} className={styles.spin} /> : <Gavel size={18} />}</span>
-                    <span className={styles.judgeText}><strong>{t("Masuk sebagai Juri", "Sign in as a judge")}</strong><small>{t("Opsional · akun CLOUD bersama", "Optional · shared cloud account")}</small></span>
-                    <ArrowRight size={17} />
+        <h1 id="login-title">{t("Masuk ke Laris", "Sign in to Laris")}</h1>
+        {cloudConfigured ? (
+          <>
+            <form action={signIn} className={styles.credentials} noValidate>
+              <div className={styles.control}>
+                <label htmlFor="login-email">{t("Alamat email", "Email address")}</label>
+                <div className={styles.inputWrap}>
+                  <input id="login-email" name="email" type="email" autoComplete="email" required
+                    defaultValue={state.email} placeholder={t("nama@contoh.id", "you@example.com")} />
+                </div>
+              </div>
+              <div className={styles.control}>
+                <div className={styles.passwordLabel}>
+                  <label htmlFor="login-password">{t("Kata sandi", "Password")}</label>
+                  <Link href="/forgot-password">{t("Lupa kata sandi?", "Forgot password?")}</Link>
+                </div>
+                <div className={styles.inputWrap}>
+                  <input id="login-password" name="password" type={visible ? "text" : "password"}
+                    autoComplete="current-password" required minLength={6} />
+                  <button type="button" className={styles.reveal} aria-controls="login-password"
+                    aria-label={visible ? t("Sembunyikan kata sandi", "Hide password") : t("Tampilkan kata sandi", "Show password")}
+                    onClick={() => setVisible(shown => !shown)}>
+                    {visible ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>
-                  <p id="judge-entry-note" className={styles.footnote}>{t("Perubahan tersimpan di workspace cloud bersama untuk penilaian. Gunakan data fiktif.", "This saves changes to a shared cloud workspace for judging. Use fictional data only.")}</p>
-                </form>
-              )}
-            </>
-          )}
-        </div>
+                </div>
+              </div>
+              {state.error && <p className={styles.error} role="alert">{state.error[lang]}</p>}
+              <button id="login-submit" className={styles.submit} disabled={busy}>
+                {signingIn ? <><LoaderCircle size={18} className={styles.spin} />{t("Sedang masuk…", "Signing in…")}</>
+                  : <>{t("Masuk", "Sign in")}<ArrowRight size={18} /></>}
+              </button>
+            </form>
+            <p className={styles.signup}>
+              {t("Belum punya akun?", "New to Laris?")} <Link href="/register">{t("Buat akun", "Create an account")}</Link>
+            </p>
+            {demoAvailable && (
+              <form action={judgeSignIn} className={styles.judgeSection}>
+                <button id="judge-login" className={styles.judge} disabled={busy} aria-describedby="judge-entry-note">
+                  {judgePending && <LoaderCircle size={16} className={styles.spin} />}
+                  {t("Masuk sebagai juri", "Sign in as a judge")}
+                </button>
+                <p id="judge-entry-note">{t("Akun ini dipakai bersama. Gunakan data fiktif saja.", "Judges share this account. Use fictional data only.")}</p>
+                {judgeState.error && <p className={styles.error} role="alert">{judgeState.error[lang]}</p>}
+              </form>
+            )}
+          </>
+        ) : (
+          <>
+            <p className={styles.notice} role="status">
+              {t("Login dan penyimpanan cloud belum tersedia. Demo Kopi Senja tetap bisa dicoba.", "Sign-in and cloud storage are unavailable. You can still try the Kopi Senja demo.")}
+            </p>
+            <p className={styles.signup}><Link href="/register">{t("Lihat pendaftaran akun", "View registration")}</Link></p>
+          </>
+        )}
       </section>
+
+      <Link href="/demo" className={styles.demo} aria-labelledby="demo-title" aria-describedby="demo-entry-note">
+        <span className={styles.poster}>
+          <Image src="/images/kopi-senja.webp" alt="" fill priority sizes="(max-width: 840px) 440px, 50vw" />
+        </span>
+        <span className={styles.caption}>
+          <span>
+            <strong id="demo-title">{t("Coba demo Kopi Senja", "Try the Kopi Senja demo")}</strong>
+            <span id="demo-entry-note">{t("Tanpa akun. Data demo hanya tersimpan di browser ini.", "No account needed. Demo data stays in this browser.")}</span>
+          </span>
+          <ArrowUpRight size={24} aria-hidden="true" />
+        </span>
+      </Link>
     </main>
   );
 }
