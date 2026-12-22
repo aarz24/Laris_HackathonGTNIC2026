@@ -28,6 +28,7 @@
 .brand { font-size: 26px; letter-spacing: -1.25px; font-weight: 800; color: var(--pine); }
 .brand span { font-size: 12px; letter-spacing: .05em; background: #deefe5; color: #0a674a; padding: 2px 7px; border-radius: 6px; }
 .header nav { gap: 28px; font-size: 13px; }
+.header nav, .tabs, .checked button, .reset { flex: none; white-space: nowrap; }
 .help:hover, .reset:hover, .decline:hover, .checked button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .full { padding: 9px 16px; border-radius: 24px; border: 1px solid #bfd0c6; color: var(--pine); }
 .full:hover { background: var(--tint); }
@@ -53,7 +54,7 @@
   letter-spacing: -.04em;
   margin: 14px 0 12px;
 }
-.hero h1 em { color: #ffcf87; }
+.hero h1 em { color: #ffcf87; display: inline-block; }
 .hero p:last-child { font-size: 15px; color: #dcece3; line-height: 1.6; }
 .kicker { font-size: 11px; color: #c1e5ce; text-transform: uppercase; letter-spacing: .125em; font-weight: 700; }
 .kicker i { width: 4px; height: 4px; border-radius: 50%; background-color: #ffce80; }
@@ -121,8 +122,8 @@
 .cups .missing { color: #bc660d; fill: #ffebc9; }
 .balance { margin-top: 10px; color: #5b594d; font-size: 12.5px; font-variant-numeric: tabular-nums; flex-wrap: wrap; gap: 4px; }
 .balance span:first-child { gap: 5px; font-weight: 650; }
-.total { margin-top: auto; padding-top: 16px; border-top: 1px dashed #c5ccc2; font-weight: 600; }
-.total strong { font-size: 21px; font-weight: 750; letter-spacing: -.03em; color: var(--pine); }
+.total { flex-wrap: wrap; margin-top: auto; padding-top: 16px; border-top: 1px dashed #c5ccc2; font-weight: 600; }
+.total strong { margin-left: auto; font-size: 21px; font-weight: 750; letter-spacing: -.03em; color: var(--pine); }
 .total del { font-size: 13px; font-weight: 500; margin-right: 10px; color: var(--quiet); letter-spacing: normal; }
 .total + .primary { margin-top: 18px; }
 .swap { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-weight: 600; font-size: 13px; }
@@ -175,7 +176,7 @@
   .hero h1 em { display: block; }
   .hero p:last-child { font-size: 13px; line-height: 1.45; max-width: 270px; }
   .hero > div { max-width: 100%; }
-  .art { width: 60%; right: -11%; bottom: 9%; }
+  .art { width: 49%; right: -4%; bottom: 3%; }
   .kicker { font-size: 10px; letter-spacing: .1em; }
   .grid { grid-template-columns: 1fr; gap: 15px; }
   .page h2 { font-size: 19px; }
@@ -185,15 +186,16 @@
 
 @media (max-width: 515px) {
   .wrap { width: calc(100% - 28px); }
-  .header nav { gap: 13px; }
-  .help svg { display: none; }
+  .header nav { gap: 8px; }
+  .help span { display: none; }
+  .help, .full { min-width: 34px; min-height: 34px; }
   .full { padding: 6px 9px; }
   .page .full { gap: 3px; }
   .hero { padding: 19px 18px; }
   .hero h1 { font-size: clamp(26px, 7.6vw, 38px); }
   .hero p:last-child { max-width: 60%; font-size: 12px; }
   .kicker { font-size: 9px; letter-spacing: .075em; }
-  .art { width: 61%; right: -14%; bottom: 14%; }
+  .art { width: 47%; right: -7%; }
   .card { padding: 18px; border-radius: 16px; }
   .label { margin: 16px 0 7px; }
   .card textarea { font-size: 17px; padding: 12px; min-height: 78px; }
@@ -210,6 +212,11 @@
   .page .checked { padding: 12px 9px; font-size: 12px; }
   .ledger .row { flex-wrap: wrap; gap: 5px; }
   .tabs button { font-size: 12px; }
+}
+@media (max-width: 410px) {
+  .full span { display: none; }
+  .full { padding: 6px; }
+  .card > .row:first-child { gap: 8px; }
 }
 @media (max-width: 360px) {
   .brand span { display: none; }

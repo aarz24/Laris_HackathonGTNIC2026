@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { getLanguage } from "@/lib/language-server";
+import { LanguageProvider } from "@/components/language";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,19 +10,24 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Laris — Partner tumbuh usahamu",
-  description: "Kelola kasir, stok, resep, pelanggan, tim, dan keuangan usaha F&B dalam satu workspace yang aman.",
-  applicationName: "Laris",
-  icons: { icon: "/icon.svg" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLanguage();
+  return {
+    title: lang === "en" ? "Laris — Your café workspace" : "Laris — Partner tumbuh usahamu",
+    description: lang === "en"
+      ? "Manage orders, inventory, recipes, customers, staff and finances in one workspace."
+      : "Kelola kasir, stok, resep, pelanggan, tim, dan keuangan usaha F&B dalam satu workspace yang aman.",
+    applicationName: "Laris",
+    icons: { icon: "/icon.svg" },
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const lang = await getLanguage();
   return (
-    <html lang="id">
+    <html lang={lang}>
       <body className={jakarta.variable}>
-        <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
-        {children}
+        <LanguageProvider initial={lang}>{children}</LanguageProvider>
       </body>
     </html>
   );

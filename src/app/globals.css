@@ -4569,9 +4569,9 @@ h1 {
   .overview-main .bestsellers-table td { padding: 0; border: 0; font-size: 11px; white-space: normal; }
   .overview-main .bestsellers-table td:first-child { grid-column: 1 / -1; }
   .overview-main .bestsellers-table td:not(:first-child)::before { display: block; margin-bottom: 6px; color: var(--muted); font-size: 9px; letter-spacing: .025em; }
-  .overview-main .bestsellers-table td:nth-child(2)::before { content: "Terjual"; }
-  .overview-main .bestsellers-table td:nth-child(3)::before { content: "Penjualan"; }
-  .overview-main .bestsellers-table td:nth-child(4)::before { content: "Kontribusi"; }
+  .overview-main .bestsellers-table td:nth-child(2)::before { content: var(--label-sold, "Terjual"); }
+  .overview-main .bestsellers-table td:nth-child(3)::before { content: var(--label-sales, "Penjualan"); }
+  .overview-main .bestsellers-table td:nth-child(4)::before { content: var(--label-share, "Kontribusi"); }
   .overview-main .bestsellers-table .table-product strong { white-space: normal; }
   .overview-main .contribution { gap: 6px; }
   .overview-main .contribution > div { width: 40px; }
@@ -5052,8 +5052,8 @@ h1 {
   .inventory-main .inventory-row .inventory-quantity strong { font-size: 25px; }
   .inventory-main .inventory-row .inventory-minimum { border-left: 1px solid var(--border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 16px; }
   .inventory-main .inventory-row :is(.inventory-quantity,.inventory-minimum,.inventory-supplier,.inventory-status)::before { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: .04em; line-height: 1.7; text-transform: uppercase; }
-  .inventory-main .inventory-quantity::before { content: "Stok saat ini"; }
-  .inventory-main .inventory-minimum::before { content: "Batas minimum"; }
+  .inventory-main .inventory-quantity::before { content: var(--label-in-stock, "Stok saat ini"); }
+  .inventory-main .inventory-minimum::before { content: var(--label-minimum, "Batas minimum"); }
   .inventory-main .inventory-supplier::before { content: "Supplier"; }
   .inventory-main .inventory-status::before { content: "Status"; }
   .inventory-main .inventory-row .inventory-supplier { padding-right: 12px; }
@@ -5163,7 +5163,7 @@ h1 {
 .purchases-main .supplier-card:nth-child(3n+2) > .avatar { border-color: var(--saffron-border); background: var(--saffron-light); color: var(--saffron-heading); }
 .purchases-main .supplier-card strong { display: block; padding-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.65; overflow-wrap: anywhere; }
 .purchases-main .supplier-card small { margin-top: 12px; color: var(--text-secondary); font-size: 10px; line-height: 1.8; overflow-wrap: anywhere; }
-.purchases-main .supplier-card small::before { content: "BAHAN YANG DIPASOK"; display: block; margin-bottom: 5px; color: var(--muted); font-size: 8px; font-weight: 550; letter-spacing: .05em; }
+.purchases-main .supplier-card small::before { content: var(--label-supplied-ingredients, "BAHAN YANG DIPASOK"); display: block; margin-bottom: 5px; color: var(--muted); font-size: 8px; font-weight: 550; letter-spacing: .05em; }
 .purchases-main .supplier-card .icon-button { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-muted); color: var(--green-ink); }
 .purchases-main .supplier-card .icon-button:hover { border-color: var(--green-soft); background: var(--green-light); color: var(--green-dark); }
 .purchases-main button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
@@ -5221,10 +5221,10 @@ h1 {
   .purchases-main .purchase-quantity strong { font-size: 17px; }
   .purchases-main .purchase-total strong { font-size: 15px; }
   .purchases-main .purchase-quantity::before, .purchases-main .purchase-total::before { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: .03em; }
-  .purchases-main .purchase-quantity::before { content: "JUMLAH"; }
-  .purchases-main .purchase-total::before { content: "TOTAL PEMBELIAN"; }
+  .purchases-main .purchase-quantity::before { content: var(--label-quantity, "JUMLAH"); }
+  .purchases-main .purchase-total::before { content: var(--label-purchase-total, "TOTAL PEMBELIAN"); }
   .purchases-main .purchase-history-row .purchase-date { grid-area: date; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
-  .purchases-main .purchase-date::before { content: "Tanggal · "; }
+  .purchases-main .purchase-date::before { content: var(--label-date, "Tanggal · "); }
   .purchases-main .purchase-history-row:hover td { background: none; }
   .purchases-main .purchase-history-row:hover .purchase-quantity, .purchases-main .purchase-history-row:hover .purchase-total { background: var(--surface-muted); }
 }
@@ -5484,7 +5484,7 @@ h1 {
   .finance-main .expense-category { grid-area: category; }
   .finance-main .expense-date { grid-area: date; text-align: right; }
   .finance-main .expense-amount { grid-area: amount; text-align: left; }
-  .finance-main .expense-amount::before { content: "JUMLAH PENGELUARAN"; display: block; margin-bottom: 4px; color: var(--muted); font-size: 8px; font-weight: 500; letter-spacing: .04em; }
+  .finance-main .expense-amount::before { content: var(--label-expense-amount, "JUMLAH PENGELUARAN"); display: block; margin-bottom: 4px; color: var(--muted); font-size: 8px; font-weight: 500; letter-spacing: .04em; }
   .finance-main .expense-amount strong { font-size: 16px; }
   .finance-main .expense-actions { grid-area: actions; align-self: end; }
   .finance-main .expense-actions .text-button { border-color: var(--border); background: var(--surface-paper); }
@@ -5626,10 +5626,10 @@ h1 {
   .customers-main .customer-directory-row .customer-visits { grid-area: visits; padding-right: 12px; }
   .customers-main .customer-directory-row .customer-last-visit { grid-area: last; padding-left: 12px; }
   .customers-main .customer-directory-row :is(.customer-spent,.customer-points,.customer-visits,.customer-last-visit)::before { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: .03em; line-height: 1.7; text-transform: uppercase; }
-  .customers-main .customer-spent::before { content: "Total belanja"; }
-  .customers-main .customer-points::before { content: "Poin loyalitas"; }
-  .customers-main .customer-visits::before { content: "Kunjungan"; }
-  .customers-main .customer-last-visit::before { content: "Terakhir datang"; }
+  .customers-main .customer-spent::before { content: var(--label-total-spend, "Total belanja"); }
+  .customers-main .customer-points::before { content: var(--label-loyalty-points, "Poin loyalitas"); }
+  .customers-main .customer-visits::before { content: var(--label-visits, "Kunjungan"); }
+  .customers-main .customer-last-visit::before { content: var(--label-last-visit, "Terakhir datang"); }
   .customers-main .customer-directory-row .customer-row-actions { grid-area: actions; padding-top: 16px; border-top: 1px solid var(--border); }
   .customers-main .customer-row-actions .inline-actions { justify-content: stretch; gap: 10px; }
   .customers-main .customer-row-actions .text-button { flex: 1; }
@@ -5710,7 +5710,7 @@ h1 {
 .storefront-main .product-info > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 22px; }
 .storefront-main .product-info strong { color: var(--green-dark); font-size: 16px; font-weight: 650; line-height: 1.6; letter-spacing: -.3px; overflow-wrap: anywhere; }
 .storefront-main .add-product { gap: 6px; width: auto; min-width: 98px; min-height: 44px; height: auto; margin-left: auto; padding: 10px 13px; border: 1px solid var(--green-soft); border-radius: var(--radius-sm); background: var(--green-light); color: var(--green-dark); font-size: 11px; font-weight: 600; line-height: 1.5; }
-.storefront-main .add-product::after { content: "Tambah"; }
+.storefront-main .add-product::after { content: var(--label-add, "Tambah"); }
 .storefront-main .add-product:hover:not(:disabled) { border-color: var(--green); background: var(--green); color: var(--surface); }
 .storefront-main .add-product svg { width: 16px; height: 16px; }
 .storefront-main .add-product:disabled { opacity: 1; border-color: var(--border); background: var(--surface-warm); color: var(--muted); box-shadow: none; }
@@ -5964,4 +5964,23 @@ h1 {
   .panel { break-inside: avoid; box-shadow: none; }
   .table-scroll { overflow: visible; }
   .profit-line, .net-profit, .notice { print-color-adjust: exact; }
+}
+
+/* Labels rendered by the responsive tables and storefront. */
+:root:lang(en) {
+  --label-sold: "Sold";
+  --label-sales: "Sales";
+  --label-share: "Share";
+  --label-in-stock: "In stock";
+  --label-minimum: "Minimum";
+  --label-supplied-ingredients: "SUPPLIED INGREDIENTS";
+  --label-quantity: "QUANTITY";
+  --label-purchase-total: "PURCHASE TOTAL";
+  --label-date: "Date · ";
+  --label-expense-amount: "EXPENSE AMOUNT";
+  --label-total-spend: "Total spend";
+  --label-loyalty-points: "Loyalty points";
+  --label-visits: "Visits";
+  --label-last-visit: "Last visit";
+  --label-add: "Add";
 }

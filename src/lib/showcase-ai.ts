@@ -57,7 +57,7 @@ Return null for swapId if the request is unclear, asks for an unavailable produc
     if (local.ranking === "price" && [...choices.values()].some(option => option.total < choice.total)) return local;
     return {
       ...local, source: "gemini", swapId: choice.swapId, unresolved: [],
-      explanation: choice.reasons[output.reason],
+      reason: output.reason, explanation: choice.reasons[output.reason],
     };
   } catch {
     // An interrupted or invalid recommendation cannot override the reviewed order.

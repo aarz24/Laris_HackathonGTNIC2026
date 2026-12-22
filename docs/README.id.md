@@ -2,7 +2,9 @@
 
 **Catat cukup ngomong. Stok aman. Pelanggan balik lagi.**
 
-Laris adalah workspace operasional untuk UMKM F&B Indonesia. Satu alur menghubungkan akun usaha, kasir, voice-to-cart Bahasa Indonesia, resep dan stok, pembelian, pelanggan, laporan keuangan, tim, dan asisten AI.
+Laris adalah aplikasi operasional untuk UMKM kuliner Indonesia. Satu alur menghubungkan akun usaha, kasir, pesanan suara, resep dan stok, pembelian, pelanggan, laporan keuangan, tim, dan asisten AI.
+
+Pilih **ID** di bagian atas [demo kasir](https://www.laris.website/demo) atau [demo Laris AI](https://www.laris.website/showcase) untuk menggunakan bahasa Indonesia. Pilih **EN** untuk kembali ke bahasa Inggris. Saat pertama kali dibuka, aplikasi menggunakan bahasa Inggris. Browser menyimpan pilihan bahasa. Isi keranjang, catatan pesanan, dan harga dalam rupiah tetap sama saat bahasa diganti.
 
 Repository hackathon: [aarz24/Laris_HackathonGTNIC2026](https://github.com/aarz24/Laris_HackathonGTNIC2026)
 

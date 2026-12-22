@@ -1,3 +1,6 @@
+import type { Language } from "./language.ts";
+import { englishGuide } from "./laris-guide-i18n.ts";
+
 export type View = "overview" | "pos" | "transactions" | "products" | "inventory" | "purchases" | "customers" | "storefront" | "finance" | "team";
 export type GuideDialog = "settings" | "assistant" | "voice" | "forecast";
 
@@ -133,15 +136,35 @@ export const guideFeatures: GuideFeature[] = [
   },
 ];
 
-const fillerWords = new Set(["di", "mana", "dimana", "cara", "bagaimana", "gimana", "saya", "aku", "mau", "ingin", "untuk", "yang", "dan", "the", "how", "do", "i", "where", "to"]);
+export function localizeGuide(feature: GuideFeature, lang: Language): GuideFeature {
+  const translation = lang === "en" && englishGuide[feature.id];
+  return translation ? { ...feature, ...translation } : feature;
+}
+
+const fillerWords = new Set([
+  "di", "mana", "dimana", "cara", "bagaimana", "gimana", "saya", "aku", "mau", "ingin", "untuk", "yang", "dan",
+  "the", "how", "do", "i", "where", "to", "a", "an", "my", "can", "is", "and",
+]);
+
+// Search both languages even when a user switches languages with a query open.
+const guideIndex = guideFeatures.map(feature => {
+  const versions = [feature, localizeGuide(feature, "en")];
+  const primary = versions.map(v => `${v.title} ${v.location} ${v.keywords}`).join(" ").toLowerCase();
+  const content = versions.map(v => [v.description, ...v.steps].join(" ")).join(" ").toLowerCase();
+  return { feature, primary, content };
+});
 
 export function findGuideFeatures(query: string): GuideFeature[] {
   const words = query.toLocaleLowerCase("id-ID").trim().split(/[^\p{L}\p{N}]+/u).filter(word => word && !fillerWords.has(word));
   if (!words.length) return guideFeatures;
-  return guideFeatures.map(feature => {
-    const primary = `${feature.title} ${feature.location} ${feature.keywords}`.toLocaleLowerCase("id-ID");
-    const content = `${primary} ${feature.description} ${feature.steps.join(" ")}`.toLocaleLowerCase("id-ID");
-    return { feature, score: words.every(word => content.includes(word)) ? words.reduce((score, word) => score + (primary.includes(word) ? 2 : 1), 0) : 0 };
+  return guideIndex.map(({ feature, primary, content }) => {
+    let score = 0;
+    for (const word of words) {
+      if (primary.includes(word)) score += 2;
+      else if (content.includes(word)) score++;
+      else return { feature, score: 0 };
+    }
+    return { feature, score };
   }).filter(result => result.score > 0).sort((a, b) => b.score - a.score).map(result => result.feature);
 }
 
@@ -220,11 +243,11 @@ export interface ReceiptCustomerLink { saleId: string; customerId: string }
 export interface ReceiptAction { view: "inventory" | "customers" | "finance"; label: string; query?: string }
 
 /** An explicit checkout association is required; names are not customer identifiers. */
-export function getReceiptActions(saleId: string, link: ReceiptCustomerLink | null, customers: readonly { id: string; phone: string }[]): ReceiptAction[] {
+export function getReceiptActions(saleId: string, link: ReceiptCustomerLink | null, customers: readonly { id: string; phone: string }[], lang: Language = "id"): ReceiptAction[] {
   const customer = link?.saleId === saleId ? customers.find(entry => entry.id === link.customerId) : undefined;
   return [
-    { view: "inventory", label: "Lihat stok" },
-    ...(customer ? [{ view: "customers" as const, label: "Aktivitas pelanggan", query: customer.phone }] : []),
-    { view: "finance", label: "Laporan keuangan" },
+    { view: "inventory", label: lang === "en" ? "View inventory" : "Lihat stok" },
+    ...(customer ? [{ view: "customers" as const, label: lang === "en" ? "Customer activity" : "Aktivitas pelanggan", query: customer.phone }] : []),
+    { view: "finance", label: lang === "en" ? "Financial report" : "Laporan keuangan" },
   ];
 }

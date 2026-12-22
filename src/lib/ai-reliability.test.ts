@@ -9,6 +9,7 @@ import { APICallError } from "@ai-sdk/provider";
 import { MockLanguageModelV4 } from "ai/test";
 import * as requests from "./ai-request.ts";
 import * as fallbacks from "./ai-fallbacks.ts";
+import * as language from "./language.ts";
 import * as data from "./laris-data.ts";
 import * as voice from "./voice-order.ts";
 import * as uploadLimits from "./upload-limits.ts";
@@ -123,7 +124,7 @@ function routeHarness(feature: Feature, options: {
       },
     },
     "@/lib/ai-request": requests, "@/lib/ai-fallbacks": fallbacks, "@/lib/laris-data": data, "@/lib/voice-order": voice,
-    "@/lib/upload-limits": uploadLimits,
+    "@/lib/upload-limits": uploadLimits, "@/lib/language": language,
     "@/lib/env": { serverEnv: () => ({ demoVoiceAi: options.demoAi ?? false }) },
     "@/lib/rate-limit": { aiRateLimit: async () => options.rateLimit ? options.rateLimit() : options.limited ?? null },
   });
@@ -326,6 +327,62 @@ test("ask rules preserve immutable sale costs and identify missing historical HP
   state.products = [];
   assert.equal(fallbacks.localAnswer("laba hari ini", state), answer);
   assert.match(fallbacks.localAnswer("menu terlaris", state), /Nama Arsip Tenant/);
+});
+
+test("English Ask Laris suggestions use recorded data, preserve merchant names and flag missing costs", () => {
+  const state = tenantState();
+  const answer = (question: string) => fallbacks.localAnswer(question, state, "en");
+  for (const question of ["What sold the most today?", "What sells best?", "Menu apa yang paling laris?"]) {
+    assert.match(answer(question), /all recorded sales.*Nama Arsip Tenant leads with 2 sold/);
+  }
+  assert.match(answer("What should I restock?"), /Beras tenant \(500 g left\)/);
+  assert.match(answer("What’s today’s profit?"), /Rp24,000.*Historical costs are missing.*profit and margin are unavailable/);
+  state.sales[0].items = [{ ...state.sales[0].items[0], unitCost: 2000 }];
+  assert.match(answer("Revenue and margin"), /Rp24,000.*Rp4,000.*Rp20,000.*83\.3%/);
+  state.sales = [];
+  state.inventory = [];
+  assert.match(answer("What sells best?"), /no sales to compare/);
+  assert.match(answer("Low stock?"), /no ingredients/);
+  assert.match(answer("Sales?"), /no recorded sales/);
+});
+
+test("ask uses explicit language, then the preference cookie, and defaults to Indonesian for older clients", async () => {
+  const route = routeHarness("ask", { modelAvailable: false });
+  const ask = async (lang?: string, cookie?: string) => {
+    const request = requestFor("ask", undefined, { lang });
+    if (cookie) Object.assign(request, { cookies: { get: (key: string) => key === language.LANGUAGE_COOKIE ? { value: cookie } : undefined } });
+    return (await route.POST(request)).json();
+  };
+  assert.match((await ask()).answer, /HPP historis/);
+  assert.match((await ask(undefined, "en")).answer, /Historical costs/);
+  assert.match((await ask("id", "en")).answer, /HPP historis/);
+  assert.match((await ask("en", "id")).notice, /AI is unavailable/);
+  const local = routeHarness("ask", { local: true });
+  const body = await (await local.POST(requestFor("ask", undefined, { mode: "local", lang: "en" }))).json();
+  assert.match(body.answer, /Historical costs/);
+  assert.match(body.notice, /local records/);
+  assert.equal(local.calls.length, 0);
+});
+
+test("English model instructions, tool results and timeouts keep historical cost constraints", async () => {
+  const state = tenantState();
+  state.sales[0].createdAt = "2026-10-29T10:00:00+07:00";
+  const route = routeHarness("ask", { state, provider: async () => { throw new DOMException("Offline timeout", "TimeoutError"); } });
+  const request = requestFor("ask", undefined, { lang: "en", question: "What’s today’s profit?" });
+  const response = await route.POST(request);
+  const body = await response.json();
+  assert.match(route.calls[0].instructions, /Answer in English/);
+  assert.match(route.calls[0].instructions, /Catalog for Tenant Kitchen/);
+  const profit = await route.calls[0].tools!.getProfitSummary.execute({ days: 1 });
+  assert.equal(profit.cogs, null);
+  assert.equal(profit.grossProfitFormatted, "Unavailable");
+  assert.match(body.answer, /Rp24,000.*Historical costs/);
+  assert.match(body.notice, /timed out/);
+  assert.equal(body.source, "local-rules");
+  assert.equal(body.reason, "timeout");
+  const invalid = await route.POST(requestFor("ask", undefined, { lang: "en", question: "" }));
+  assert.equal(invalid.status, 400);
+  assert.match((await invalid.json()).error, /Enter a question/);
 });
 
 test("ask model tools retain unknown historical HPP rather than current catalog estimates", async () => {
@@ -783,7 +840,7 @@ function componentLifecycleHarness(reproduceOldCleanup = false) {
   const overviewClicks: ts.Expression[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isJsxElement(node) && node.openingElement.tagName.getText(tree) === "button"
-      && node.children.some(child => ts.isJsxText(child) && child.text.trim() === "Cari peluang lainnya")) {
+      && node.children.some(child => ts.isJsxExpression(child) && child.expression?.getText(tree) === 'ui("Cari peluang lainnya")')) {
       const attribute = node.openingElement.attributes.properties.find(item => ts.isJsxAttribute(item) && item.name.getText(tree) === "onClick");
       assert.ok(attribute && ts.isJsxAttribute(attribute) && attribute.initializer && ts.isJsxExpression(attribute.initializer));
       assert.ok(attribute.initializer.expression);
@@ -854,6 +911,7 @@ function componentLifecycleHarness(reproduceOldCleanup = false) {
     return { open, close, askAssistant, resetDemo, handleVoiceParse, replaceVoiceText, startVoice, stopVoice, confirmVoiceOrder, applyVoiceProductNote, overview: ${overviewClicks[0].getText(tree)} };
   })`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const createHandlers = runInNewContext(javascript, {
+    lang: "id", locale: "id-ID", ui: (text: string) => text, nameOf: (name: string) => name,
     ...setters, aiRequests, scanRequests, speech, audioRecording, voiceRevision, voiceConsumedGuard, voicePreview, Error,
     createVoiceRecording, voiceAudioPayload, AiHttpError: requests.AiHttpError,
     ...voice, getStock: data.getStock,

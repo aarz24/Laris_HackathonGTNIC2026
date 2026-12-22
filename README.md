@@ -2,7 +2,9 @@
 
 A customer orders nine iced milk coffees. Your café has enough milk for eight. What can you offer while the customer is still at the counter?
 
-Laris helps cashiers at small Indonesian cafés spot shortages before checkout. In the English demo, you can type an order in Indonesian or English, check whether the café can make every item and review a substitution.
+Laris helps cashiers at small Indonesian cafés spot shortages before checkout. Type an order in English or Indonesian, check whether the café can make every item and review a substitution.
+
+Use **EN** or **ID** at the top of the [showcase](https://www.laris.website/showcase) or [full register demo](https://www.laris.website/demo) to change the interface language. New visitors start in English. The browser remembers your choice across pages. Switching languages keeps your cart, order notes and rupiah prices intact.
 
 **[Try Laris AI in your browser](https://www.laris.website/showcase)** · [Download the 2-minute walkthrough](https://raw.githubusercontent.com/aarz24/Laris_HackathonGTNIC2026/master/docs/slay-hacks/Laris-AI-demo.mp4) · [English transcript](docs/slay-hacks/narration.md) · [Mobile view](docs/slay-hacks/mobile.png) · [Original guide in Bahasa Indonesia](docs/README.id.md)
 
@@ -42,4 +44,4 @@ Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` to check
 
 Team Forecast built the original Laris for the Garda Tech National Innovation Competition (GTNIC) 2026. Naufal Arya Maulana handled full-stack development and Abdul Hamid designed the interface and user experience. The original app includes Indonesian voice ordering, recipe-based inventory and checkout. Explore it in [the local workspace demo](http://localhost:3000/demo).
 
-The solo SLAY HACKS project builds on that work with the English `/showcase` demo, bilingual text orders and a way to resolve ingredient shortages before confirmation.
+The solo SLAY HACKS project builds on that work with the `/showcase` demo, English and Indonesian interfaces, bilingual text orders and a way to resolve ingredient shortages before confirmation.

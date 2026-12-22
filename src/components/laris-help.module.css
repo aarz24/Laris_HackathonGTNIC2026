@@ -120,7 +120,7 @@
 .access { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid var(--green-soft); border-radius: var(--radius-xs); background: var(--green-light); color: var(--green-copy); font-size: 11px; line-height: 1.7; }
 .access svg { flex-shrink: 0; margin-top: 2px; }
 .note { margin: 16px 0; padding: 14px; border: 1px solid var(--saffron-border); border-radius: var(--radius-sm); background: var(--saffron-light); color: var(--saffron-heading); font-size: 12px; line-height: 1.8; }
-.note::before { content: "Perlu diketahui"; display: block; margin-bottom: 5px; font-size: 11px; font-weight: 650; }
+.note > strong { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 650; }
 .articleBody .actions { gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
 .articleBody .actions :global(.button) { padding: 11px 14px; font-size: 11px; }
 .noResults { padding: 36px 22px; border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--surface-muted); text-align: center; }
@@ -152,7 +152,7 @@
 .tourCopy h2:focus { outline: 2px solid var(--green-dark); outline-offset: 4px; border-radius: 3px; }
 .tourCopy > p:not(.location):not(.access) { color: var(--text-secondary); font-size: 12px; line-height: 1.85; }
 .instruction { margin: 16px 0 14px; padding: 14px; border: 1px solid var(--green-soft); border-left: 3px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--green-light); }
-.instruction::before { content: "LANGKAH PERTAMA"; display: block; margin-bottom: 6px; color: var(--green-copy); font-size: 9px; font-weight: 650; letter-spacing: .08em; }
+.instruction > strong { display: block; margin-bottom: 6px; color: var(--green-copy); font-size: 9px; font-weight: 650; letter-spacing: .08em; }
 .safety { margin: 16px 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
 .tourFooter { position: sticky; bottom: 0; z-index: 1; margin: 0 -24px; padding: 16px 24px 10px; border-top: 1px solid var(--border); background: var(--surface-paper); }
 .tourActions { display: flex; gap: 10px; }

@@ -551,13 +551,17 @@ function csvCell(value: string | number): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function exportSalesCsv(state: BusinessState): string {
-  const rows: (string | number)[][] = [["ID", "Tanggal", "Pelanggan", "Menu", "Subtotal", "Diskon", "Pajak", "Total", "Pembayaran", "Uang diterima", "Kanal", "Status"]];
+export function exportSalesCsv(state: BusinessState, lang: "id" | "en" = "id", itemLabel: (name: string) => string = name => name): string {
+  const english = lang === "en";
+  const rows: (string | number)[][] = [english
+    ? ["ID", "Date", "Customer", "Items", "Subtotal", "Discount", "Tax", "Total", "Payment", "Cash received", "Channel", "Status"]
+    : ["ID", "Tanggal", "Pelanggan", "Menu", "Subtotal", "Diskon", "Pajak", "Total", "Pembayaran", "Uang diterima", "Kanal", "Status"]];
   for (const sale of state.sales) {
     rows.push([
-      sale.id, sale.createdAt, sale.customerName,
-      sale.items.map((item) => `${item.quantity}× ${getSaleItemName(item, state.products ?? products)}${item.note ? ` (${item.note})` : ""}`).join("; "),
-      sale.subtotal, sale.discount, sale.tax, sale.total, sale.payment, sale.cashReceived, sale.channel, sale.status,
+      sale.id, sale.createdAt, english && sale.customerName === "Pelanggan umum" ? "Walk-in customer" : sale.customerName,
+      sale.items.map((item) => `${item.quantity}× ${itemLabel(getSaleItemName(item, state.products ?? products))}${item.note ? ` (${item.note})` : ""}`).join("; "),
+      sale.subtotal, sale.discount, sale.tax, sale.total, english && sale.payment === "Tunai" ? "Cash" : sale.payment, sale.cashReceived,
+      english ? (sale.channel === "Kasir" ? "Register" : "Storefront") : sale.channel, english && sale.status === "Lunas" ? "Paid" : sale.status,
     ]);
   }
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
