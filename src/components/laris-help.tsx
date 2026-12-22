@@ -6,7 +6,7 @@ import { findGuideFeatures, localizeGuide, type GuideFeature, type View } from "
 import { useLanguage } from "./language";
 import styles from "./laris-help.module.css";
 
-export function WelcomeGuide({ storageKey, mode, onStart, onHelp, compact }: { storageKey: string; mode: "local" | "cloud"; onStart: () => void; onHelp: () => void; compact?: boolean }) {
+export function WelcomeGuide({ storageKey, onStart }: { storageKey: string; onStart: () => void }) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -20,29 +20,10 @@ export function WelcomeGuide({ storageKey, mode, onStart, onHelp, compact }: { s
   }
 
   if (!visible) return null;
-  if (compact) return <span className={styles.quickTour}>
+  return <span className={styles.quickTour}>
     <button type="button" onClick={() => { dismiss(); onStart(); }}><Play size={13}/>{t("Mulai tur singkat", "Start quick tour")}</button>
     <button type="button" aria-label={t("Lewati pengenalan", "Skip introduction")} title={t("Nanti saja, buka lagi lewat Bantuan", "Open later in Help & guides")} onClick={dismiss}><X size={14}/></button>
   </span>;
-  return <section className={styles.welcome} aria-labelledby="welcome-guide-title">
-    <span className={styles.welcomeIcon}><BookOpen size={23}/></span>
-    <div className={styles.welcomeCopy}>
-      <span className={styles.eyebrow}>{t("BARU DI LARIS?", "NEW TO LARIS?")}</span>
-      <h2 id="welcome-guide-title">{mode === "local"
-        ? t("Coba satu pesanan, kenali alurnya.", "Follow an order from start to finish.")
-        : t("Kenalan sebentar, lebih lancar bekerja.", "Get to know your workspace.")}</h2>
-      <p>{mode === "local"
-        ? t("Tur 6 langkah: kasir, stok, pelanggan, hingga laporan. Hanya melihat, tanpa checkout. Ulangi kapan saja lewat Bantuan.",
-          "Explore the register, inventory, customers and reports in six steps. No checkout required. Replay the tour anytime in Help & guides.")
-        : t("Kenali fitur sesuai peranmu, tanpa mengubah data. Owner mulai dari bahan dan menu. Bisa dilewati dan diulang lewat Bantuan.",
-          "See the tools for your role without changing data. Owners start with ingredients and menu items. Skip or replay the tour anytime in Help & guides.")}</p>
-      <div className={styles.actions}>
-        <button className="button primary" onClick={() => { dismiss(); onStart(); }}><Play size={15}/>{t("Mulai tur singkat", "Start quick tour")}</button>
-        <button className="button secondary" onClick={() => { dismiss(); onHelp(); }}><Search size={15}/>{t("Cari fitur dulu", "Find a feature")}</button>
-      </div>
-    </div>
-    <button className="icon-button" aria-label={t("Lewati pengenalan", "Skip introduction")} title={t("Nanti saja, buka lagi lewat Bantuan", "Open later in Help & guides")} onClick={dismiss}><X size={18}/></button>
-  </section>;
 }
 
 export function HelpCenter({ view, mode, onOpen, onTour }: {

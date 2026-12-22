@@ -15,7 +15,9 @@ test("guide covers all workspace pages with unique IDs and instructions", () => 
 });
 
 test("every tour target is attached to the real app UI", () => {
-  const source = readFileSync(new URL("../components/laris-app.tsx", import.meta.url), "utf8");
+  const source = ["laris-app", "business-views", "operations"].map(file =>
+    readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), "utf8")
+  ).join("\n");
   for (const feature of [...guideFeatures, ...getTourFeatures("owner", "local")]) assert.ok(source.includes(`data-tour="${feature.target}"`), `${feature.id}: missing target ${feature.target}`);
 });
 

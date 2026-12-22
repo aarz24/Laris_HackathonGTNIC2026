@@ -7,7 +7,7 @@ import type { VoiceCatalog, VoiceOrderProposal, VoiceOrderResult } from "./voice
 // Native Node requires a .ts URL. A dynamic URL avoids requiring a project-wide
 // allowImportingTsExtensions change, while the type query preserves type checking.
 const {
-  DEMO_DATE, products, inventory, createInitialState, currency, getStock,
+  DEMO_DATE, products, inventory, createInitialState, refreshDemoPhotos, currency, getStock,
   getCartTotal, completeSale, recordPurchase, parseOrder, exportSalesCsv, timestamp,
   reconcileCart, mapSaleItem, getSaleLines, getSaleItemName, getSalesFinancials, getProductSales,
   deleteProduct, deleteInventoryItem, deleteCustomer, deleteExpense, updateCustomer,
@@ -60,15 +60,24 @@ function readCsv(text: string): string[][] {
   return rows;
 }
 
+test("refresh only reused photos on unchanged demo items, preserving names and prices", () => {
+  const drink = { ...products[7], image: "/images/matcha.webp", price: 31000 };
+  const custom = { ...drink, image: "/images/custom.webp" };
+  const renamed = { ...drink, name: "Matcha special" };
+  const result = refreshDemoPhotos([drink, custom, renamed]);
+  assert.deepEqual(result, [{ ...drink, image: "/images/iced-chocolate.webp" }, custom, renamed]);
+  assert.deepEqual(refreshDemoPhotos(result), result);
+});
+
 test("catalog has the exact nine IDs, image paths, eight ingredients and base-unit costs", () => {
   assert.deepEqual(products.map((product) => product.id), ["kopi-susu", "americano", "matcha", "croissant", "pain-chocolat", "cinnamon", "cappuccino", "chocolate", "tea"]);
   assert.equal(products[0].price, 25000);
   assert.equal(products[3].price, 22000);
   assert.equal(inventory.length, 8);
   assert.equal(new Set(inventory.map((item) => item.id)).size, 8);
-  const assets = new Set(["kopi-susu", "americano", "matcha", "croissant", "pain-chocolat", "cinnamon"].map((id) => `/images/${id}.webp`));
+  const assets = ["kopi-susu", "americano", "matcha", "croissant", "pain-chocolat", "cinnamon", "cappuccino", "iced-chocolate", "jasmine-tea"];
+  assert.deepEqual(products.map(product => product.image), assets.map(asset => `/images/${asset}.webp`));
   for (const product of products) {
-    assert.ok(assets.has(product.image));
     assert.ok(["Kopi", "Non-kopi", "Pastry"].includes(product.category));
     assert.ok(product.price > product.cost && product.cost > 0 && product.sold > 0);
     assert.ok(product.recipe.length > 0);

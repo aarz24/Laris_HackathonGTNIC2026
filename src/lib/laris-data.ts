@@ -137,10 +137,25 @@ export const products: Product[] = [
   { id: "croissant", name: "Butter Croissant", category: "Pastry", price: 22000, cost: 10000, sold: 374, image: "/images/croissant.webp", recipe: [{ itemId: "pastry", quantity: 1 }] },
   { id: "pain-chocolat", name: "Pain au Chocolat", category: "Pastry", price: 26000, cost: 10000, sold: 198, image: "/images/pain-chocolat.webp", recipe: [{ itemId: "pastry", quantity: 1 }] },
   { id: "cinnamon", name: "Cinnamon Roll", category: "Pastry", price: 24000, cost: 10000, sold: 167, image: "/images/cinnamon.webp", recipe: [{ itemId: "pastry", quantity: 1 }] },
-  { id: "cappuccino", name: "Cappuccino", category: "Kopi", price: 28000, cost: 7740, sold: 231, image: "/images/kopi-susu.webp", recipe: [{ itemId: "beans", quantity: 18 }, { itemId: "milk", quantity: 150 }, { itemId: "cups", quantity: 1 }] },
-  { id: "chocolate", name: "Iced Chocolate", category: "Non-kopi", price: 27000, cost: 9660, sold: 154, image: "/images/matcha.webp", recipe: [{ itemId: "cocoa-powder", quantity: 25 }, { itemId: "milk", quantity: 180 }, { itemId: "cups", quantity: 1 }] },
-  { id: "tea", name: "Es Teh Melati", category: "Non-kopi", price: 18000, cost: 3675, sold: 142, image: "/images/americano.webp", recipe: [{ itemId: "tea", quantity: 1 }, { itemId: "syrup", quantity: 15 }, { itemId: "cups", quantity: 1 }] },
+  { id: "cappuccino", name: "Cappuccino", category: "Kopi", price: 28000, cost: 7740, sold: 231, image: "/images/cappuccino.webp", recipe: [{ itemId: "beans", quantity: 18 }, { itemId: "milk", quantity: 150 }, { itemId: "cups", quantity: 1 }] },
+  { id: "chocolate", name: "Iced Chocolate", category: "Non-kopi", price: 27000, cost: 9660, sold: 154, image: "/images/iced-chocolate.webp", recipe: [{ itemId: "cocoa-powder", quantity: 25 }, { itemId: "milk", quantity: 180 }, { itemId: "cups", quantity: 1 }] },
+  { id: "tea", name: "Es Teh Melati", category: "Non-kopi", price: 18000, cost: 3675, sold: 142, image: "/images/jasmine-tea.webp", recipe: [{ itemId: "tea", quantity: 1 }, { itemId: "syrup", quantity: 15 }, { itemId: "cups", quantity: 1 }] },
 ];
+
+// Previously saved demo catalogs used another drink's photo for these three items.
+const oldDemoPhotos = new Map([
+  ["cappuccino", "/images/kopi-susu.webp"],
+  ["chocolate", "/images/matcha.webp"],
+  ["tea", "/images/americano.webp"],
+]);
+
+export function refreshDemoPhotos(catalog: Product[]): Product[] {
+  return catalog.map(item => {
+    if (oldDemoPhotos.get(item.id) !== item.image) return item;
+    const original = products.find(entry => entry.id === item.id && entry.name === item.name);
+    return original ? { ...item, image: original.image } : item;
+  });
+}
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
