@@ -6,7 +6,7 @@ import { findGuideFeatures, localizeGuide, type GuideFeature, type View } from "
 import { useLanguage } from "./language";
 import styles from "./laris-help.module.css";
 
-export function WelcomeGuide({ storageKey, mode, onStart, onHelp }: { storageKey: string; mode: "local" | "cloud"; onStart: () => void; onHelp: () => void }) {
+export function WelcomeGuide({ storageKey, mode, onStart, onHelp, compact }: { storageKey: string; mode: "local" | "cloud"; onStart: () => void; onHelp: () => void; compact?: boolean }) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -20,6 +20,10 @@ export function WelcomeGuide({ storageKey, mode, onStart, onHelp }: { storageKey
   }
 
   if (!visible) return null;
+  if (compact) return <span className={styles.quickTour}>
+    <button type="button" onClick={() => { dismiss(); onStart(); }}><Play size={13}/>{t("Mulai tur singkat", "Start quick tour")}</button>
+    <button type="button" aria-label={t("Lewati pengenalan", "Skip introduction")} title={t("Nanti saja, buka lagi lewat Bantuan", "Open later in Help & guides")} onClick={dismiss}><X size={14}/></button>
+  </span>;
   return <section className={styles.welcome} aria-labelledby="welcome-guide-title">
     <span className={styles.welcomeIcon}><BookOpen size={23}/></span>
     <div className={styles.welcomeCopy}>
@@ -181,7 +185,7 @@ export function GuidedTour({ features, onNavigate, onClose }: {
 
   return <dialog ref={dialogRef} className={styles.tour} aria-labelledby="tour-title" aria-describedby="tour-description" onCancel={event => { event.preventDefault(); onClose(false); }}>
     {highlight && <div className={styles.spotlight} style={highlight} aria-hidden="true"/>}
-    <div className={`${styles.tourPanel} ${feature.target === "assistant" ? styles.tourPanelTop : ""}`} ref={panelRef}>
+    <div className={styles.tourPanel} ref={panelRef}>
       <div className={styles.tourHeading}>
         <span className={styles.eyebrow}>{features.length === 1
           ? t("LOKASI FITUR", "FEATURE LOCATION")

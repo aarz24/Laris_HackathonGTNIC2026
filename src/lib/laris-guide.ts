@@ -23,7 +23,7 @@ export const guideFeatures: GuideFeature[] = [
     id: "overview", title: "Lihat kondisi usaha", view: "overview", target: "overview",
     description: "Penjualan, menu terlaris, target harian, dan stok yang perlu perhatian.",
     location: "Ringkasan", keywords: "dashboard beranda omzet pendapatan ringkasan penjualan target",
-    steps: ["Buka Ringkasan dari navigasi.", "Pilih Hari ini, 7 hari terakhir, atau 30 hari terakhir untuk melihat angka periode tersebut.", "Cek stok yang menipis dan gunakan Cek stok bahan untuk menindaklanjuti."],
+    steps: ["Buka Ringkasan dari navigasi.", "Pilih Hari ini, 7 hari terakhir, atau 30 hari terakhir untuk melihat angka periode tersebut.", "Cek stok yang menipis dan gunakan Cek stok untuk menindaklanjuti."],
   },
   {
     id: "inventory", title: "Siapkan bahan baku", view: "inventory", target: "page-heading",
@@ -123,8 +123,8 @@ export const guideFeatures: GuideFeature[] = [
   {
     id: "assistant", title: "Tanya Laris tentang usahamu", view: "overview", target: "assistant", dialog: "assistant",
     description: "Tanyakan penjualan, menu favorit, atau bahan yang perlu dibeli.",
-    location: "Tombol Tanya Laris di kanan bawah", keywords: "tanya laris asisten assistant ai gemini chat analisis bantuan",
-    steps: ["Tekan Tanya Laris di kanan bawah halaman.", "Pilih contoh pertanyaan atau ketik pertanyaan tentang usahamu.", "Periksa jawaban dengan data workspace sebelum mengambil keputusan."],
+    location: "Ringkasan · Tanya Laris", keywords: "tanya laris asisten assistant ai gemini chat analisis bantuan",
+    steps: ["Di Ringkasan, tekan Tanya Laris di bagian atas.", "Pilih contoh pertanyaan atau ketik pertanyaan tentang usahamu.", "Periksa jawaban dengan data workspace sebelum mengambil keputusan."],
     note: "Demo menggunakan perhitungan lokal. Cloud dapat menggunakan Gemini jika dikonfigurasi; AI tidak mengubah data secara otomatis.",
   },
   {

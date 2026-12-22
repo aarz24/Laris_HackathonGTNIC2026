@@ -8,11 +8,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Banknote, Bell, BookOpen,
-  CalendarDays, ChartNoAxesCombined, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
+  MessageCircle, ChartNoAxesCombined, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, ClipboardList, Cloud, Coffee, FileText, Gift, Grid2X2,
   Landmark, LoaderCircle, LogOut, Menu, Mic, Minus, Package, Pencil, Plus, Printer, ReceiptText,
   Search, Settings2, ShieldCheck, ShoppingBag, ShoppingBasket, SlidersHorizontal,
-  Sparkles, Store, Target, Trash2, TrendingUp, Upload, UserPlus, Users, Wallet, X,
+  Sparkles, Store, Trash2, TrendingUp, Upload, UserPlus, Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -40,7 +40,10 @@ import {
   type VoiceDraftValidation, type VoiceOrderDraft, type VoiceOrderResult,
 } from "@/lib/voice-order";
 import { GuidedTour, HelpCenter, WelcomeGuide } from "./laris-help";
-import { AiBadge, EmptyState, LarisMark, PageArt, RevenueChart, Sparkline, Trend } from "./laris-visuals";
+import { AiBadge, EmptyState, LarisMark, PageArt } from "./laris-visuals";
+import { overviewSales, type OverviewPeriod } from "@/lib/overview";
+import { BestSellers, DailyStatus, RecentSales, SalesSummary } from "./overview";
+import overview from "./overview.module.css";
 import { VoiceOrderPreview } from "./voice-order-preview";
 import { QrisCheckout, QrisPending, QrisSettings } from "./qris-payments";
 import type { QrisCheckoutInput, QrisRequest, QrisSaleResult } from "@/lib/qris";
@@ -158,7 +161,6 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
   const shortDate = (date: string) => formatBusinessShortDate(date, locale);
   const roleLabels = { owner: "Owner", manager: "Manager", kasir: t("Kasir", "Cashier"), dapur: ui("Dapur") };
   const activeToday = today || DEMO_DATE;
-  const day = (offset: number) => { const date = new Date(`${activeToday}T12:00:00`); date.setDate(date.getDate() + offset); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; };
   const [state, setState] = useState<BusinessState>(() => initialState ?? createInitialState(activeToday));
   const products = state.products ?? demoProducts;
   const inventory = state.inventory ?? demoInventory;
@@ -176,8 +178,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
   const [modal, setModal] = useState<ModalName>(null);
   const [toast, setToast] = useState("");
   const [error, setError] = useState("");
-  const [period, setPeriod] = useState("today");
-  const [chartPeriod, setChartPeriod] = useState("week");
+  const [period, setPeriod] = useState<OverviewPeriod>("today");
   const [cart, setCart] = useState<CartItem[]>([]);
   const reconciledCart = useMemo(() => reconcileCart(cart, products), [cart, products]);
   const [query, setQuery] = useState("");
@@ -296,7 +297,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
     setDiscount(0); setTaxEnabled(false); setCash(""); setPayment("QRIS"); setCustomerName(""); setCustomerPhone("");
     setVoiceText(""); setParsed(null); setVoiceDraft(null); setVoiceConsumed(false); voiceConsumedGuard.current = false; setMessages([]); setAssistantInput("");
     setSelectedProduct(result.state.products?.[0] ?? demoProducts[0]); setRecipeDraft([]); setInventoryEditor(null);
-    setPurchaseItem(result.state.inventory?.[0]?.id ?? ""); setPeriod("today"); setChartPeriod("week");
+    setPurchaseItem(result.state.inventory?.[0]?.id ?? ""); setPeriod("today");
     setNotificationsRead(false); setSearchQuery(""); setTransactionMethod("Semua"); setTour(null);
     setPendingMutation(false); setPendingCheckout(false); setConfirmRequest(null); setConfirmError("");
     checkoutAttempt.current = null; purchaseAttempt.current = null;
@@ -441,9 +442,8 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
 
   const todaySales = useMemo(() => state.sales.filter(sale => sale.createdAt.slice(0, 10) === activeToday), [state.sales, activeToday]);
   const todayExpensesTotal = state.expenses.filter(expense => expense.createdAt.slice(0, 10) === activeToday).reduce((total, expense) => total + expense.amount, 0);
-  const rangeDays = period === "today" ? 1 : period === "week" ? 7 : 30;
-  const rangeSales = state.sales.filter(sale => sale.createdAt.slice(0, 10) >= day(1 - rangeDays) && sale.createdAt.slice(0, 10) <= activeToday);
-  const previousSales = state.sales.filter(sale => sale.createdAt.slice(0, 10) >= day(1 - rangeDays * 2) && sale.createdAt.slice(0, 10) < day(1 - rangeDays));
+  const salesWindow = useMemo(() => overviewSales(state.sales, activeToday, period), [state.sales, activeToday, period]);
+  const { rangeSales, previousSales } = salesWindow;
   const financials = getSalesFinancials(rangeSales);
   const previousFinancials = getSalesFinancials(previousSales);
   const todayFinancials = getSalesFinancials(todaySales);
@@ -458,9 +458,6 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
   const appliedDiscount = Math.min(discount, cartSubtotal);
   const cartTotal = getCartTotal(reconciledCart.items, appliedDiscount, taxEnabled, products, taxRate);
   const cartCount = reconciledCart.items.reduce((total, item) => total + item.quantity, 0);
-  const chartDates = chartPeriod === "week" ? Array.from({ length: 7 }, (_, i) => day(i - 6)) : Array.from({ length: 7 }, (_, i) => day(-30 + i * 5));
-  const chartValues = chartDates.map(date => sum(state.sales.filter(sale => sale.createdAt.slice(0, 10) >= date && sale.createdAt.slice(0, 10) <= (chartPeriod === "week" ? date : day(Math.min(0, Math.round((new Date(date).getTime() - new Date(activeToday).getTime()) / 86400000) + 4))))));
-  const chartPrevious = chartDates.map(date => { const offset = Math.round((new Date(date).getTime() - new Date(activeToday).getTime()) / 86400000); return sum(state.sales.filter(sale => sale.createdAt.slice(0, 10) >= day(offset - (chartPeriod === "week" ? 7 : 35)) && sale.createdAt.slice(0, 10) <= day(offset - (chartPeriod === "week" ? 7 : 35) + (chartPeriod === "week" ? 0 : 4)))); });
   const filteredProducts = products.filter(product => product.active !== false && (category === "Semua menu" || product.category === category) && [product.name, nameOf(product.name)].some(name => name.toLowerCase().includes(query.toLowerCase())));
   const voiceSample = products.length ? (lang === "en" ? `2 ${nameOf(products[0].name)}${products[1] ? `, 1 ${nameOf(products[1].name)}` : ""}, QRIS` : `dua ${products[0].name}${products[1] ? `, satu ${products[1].name}` : ""}, bayar QRIS`) : "";
   const voiceDraftValidation = useMemo<VoiceDraftValidation | null>(() => parsed && voiceDraft ? validateVoiceOrderDraft(parsed.review, voiceDraft, products) : null, [parsed, voiceDraft, products]);
@@ -1140,8 +1137,8 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
     }
   }
 
-  const renderTransactions = (compact = false) => {
-    const transactions = [...(compact ? todaySales : state.sales)]
+  const renderTransactions = () => {
+    const transactions = [...state.sales]
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .filter(
         sale =>
@@ -1151,9 +1148,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
 
     const pageSize = 12;
     const totalPages = Math.max(1, Math.ceil(transactions.length / pageSize));
-    const displayed = compact
-      ? transactions.slice(0, 4)
-      : transactions.slice(transactionPage * pageSize, transactionPage * pageSize + pageSize);
+    const displayed = transactions.slice(transactionPage * pageSize, transactionPage * pageSize + pageSize);
 
     const paymentStyle = (method: Sale["payment"]) => {
       if (method === "QRIS") {
@@ -1189,7 +1184,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
               <tr className="border-y border-border bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 <th className="py-3.5 pl-6 pr-4">{ui("Transaksi")}</th>
                 <th className="px-4 py-3.5">{ui("Pelanggan")}</th>
-                {!compact && <th className="px-4 py-3.5">{ui("Ringkasan Pesanan")}</th>}
+                <th className="px-4 py-3.5">{ui("Ringkasan Pesanan")}</th>
                 <th className="px-4 py-3.5">{ui("Metode")}</th>
                 <th className="px-4 py-3.5 text-right">Total</th>
                 <th className="px-4 py-3.5">Status</th>
@@ -1211,14 +1206,12 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
                       <strong className="transaction-id font-mono text-[13px] font-semibold text-foreground group-hover:text-green-dark">
                         #{sale.id.slice(-6).toUpperCase()}
                       </strong>
-                      {!compact && (
-                        <span className="rounded-md bg-surface-warm px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                          {ui(sale.channel)}
-                        </span>
-                      )}
+                      <span className="rounded-md bg-surface-warm px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                        {ui(sale.channel)}
+                      </span>
                     </div>
                     <small className="mt-0.5 block text-[11px] text-muted">
-                      {compact ? time(sale.createdAt) : `${shortDate(sale.createdAt)} · ${time(sale.createdAt)}`}
+                      {`${shortDate(sale.createdAt)} · ${time(sale.createdAt)}`}
                     </small>
                   </td>
 
@@ -1233,11 +1226,9 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
                     </div>
                   </td>
 
-                  {!compact && (
-                    <td className="px-4 py-3.5 align-middle text-[12px] text-text-secondary transaction-items">
-                      <span className="block max-w-[240px] truncate">{formatItemsSummary(sale)}</span>
-                    </td>
-                  )}
+                  <td className="px-4 py-3.5 align-middle text-[12px] text-text-secondary transaction-items">
+                    <span className="block max-w-[240px] truncate">{formatItemsSummary(sale)}</span>
+                  </td>
 
                   <td className="px-4 py-3.5 align-middle">
                     <span
@@ -1252,7 +1243,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
 
                   <td className="px-4 py-3.5 text-right align-middle tabular-nums transaction-amount">
                     <strong className="text-[13px] font-bold text-foreground">{currency(sale.total)}</strong>
-                    {sale.discount > 0 && !compact && (
+                    {sale.discount > 0 && (
                       <small className="mt-0.5 block text-[10px] text-green-dark">
                         {ui("Hemat")} {currency(sale.discount)}
                       </small>
@@ -1310,7 +1301,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
                     </span>
                   </div>
                   <span className="mt-0.5 block text-[11px] text-muted">
-                    {compact ? time(sale.createdAt) : `${shortDate(sale.createdAt)} · ${time(sale.createdAt)}`}
+                    {`${shortDate(sale.createdAt)} · ${time(sale.createdAt)}`}
                   </span>
                 </div>
 
@@ -1370,39 +1361,37 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
         )}
 
         {/* Full View Pagination Footer */}
-        {!compact && (
-          <div className="table-pagination flex flex-col items-center justify-between gap-3 border-t border-border bg-surface-paper px-6 py-4 text-[12px] text-muted sm:flex-row">
-            <span className="font-medium">
-              {ui("Menampilkan")}{" "}
-              <strong className="font-semibold text-foreground">
-                {transactions.length === 0 ? 0 : transactionPage * pageSize + 1}–
-                {Math.min((transactionPage + 1) * pageSize, transactions.length)}
-              </strong>{" "}
-              {ui("dari")} <strong className="font-semibold text-foreground">{transactions.length.toLocaleString(locale)}</strong>{" "}
-              {ui("transaksi · Halaman")} {transactionPage + 1} {ui("dari")} {totalPages}
-            </span>
-            <div className="flex w-full items-center justify-center gap-2 sm:w-auto">
-              <button
-                type="button"
-                className="button secondary small flex-1 sm:flex-initial"
-                disabled={transactionPage === 0}
-                onClick={() => setTransactionPage(p => p - 1)}
-              >
-                <ChevronLeft size={15} />
-                {ui("Sebelumnya")}
-              </button>
-              <button
-                type="button"
-                className="button secondary small flex-1 sm:flex-initial"
-                disabled={(transactionPage + 1) * pageSize >= transactions.length}
-                onClick={() => setTransactionPage(p => p + 1)}
-              >
-                {ui("Berikutnya")}
-                <ChevronRight size={15} />
-              </button>
-            </div>
+        <div className="table-pagination flex flex-col items-center justify-between gap-3 border-t border-border bg-surface-paper px-6 py-4 text-[12px] text-muted sm:flex-row">
+          <span className="font-medium">
+            {ui("Menampilkan")}{" "}
+            <strong className="font-semibold text-foreground">
+              {transactions.length === 0 ? 0 : transactionPage * pageSize + 1}–
+              {Math.min((transactionPage + 1) * pageSize, transactions.length)}
+            </strong>{" "}
+            {ui("dari")} <strong className="font-semibold text-foreground">{transactions.length.toLocaleString(locale)}</strong>{" "}
+            {ui("transaksi · Halaman")} {transactionPage + 1} {ui("dari")} {totalPages}
+          </span>
+          <div className="flex w-full items-center justify-center gap-2 sm:w-auto">
+            <button
+              type="button"
+              className="button secondary small flex-1 sm:flex-initial"
+              disabled={transactionPage === 0}
+              onClick={() => setTransactionPage(p => p - 1)}
+            >
+              <ChevronLeft size={15} />
+              {ui("Sebelumnya")}
+            </button>
+            <button
+              type="button"
+              className="button secondary small flex-1 sm:flex-initial"
+              disabled={(transactionPage + 1) * pageSize >= transactions.length}
+              onClick={() => setTransactionPage(p => p + 1)}
+            >
+              {ui("Berikutnya")}
+              <ChevronRight size={15} />
+            </button>
           </div>
-        )}
+        </div>
       </>
     );
   };
@@ -1431,29 +1420,50 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
       </div>
       {notice && <div className="notice amber" style={{ margin: "16px 24px 0" }}><ShieldCheck size={18}/><span>{ui(notice)}</span></div>}
       <main id="main-content" className={`main-content ${view === "pos" ? "pos-main" : ""} ${view === "overview" ? "overview-main" : ""} ${view === "transactions" ? "transactions-main" : ""} ${view === "products" ? "products-main" : ""} ${view === "inventory" ? "inventory-main" : ""} ${view === "purchases" ? "purchases-main" : ""} ${view === "finance" ? "finance-main" : ""} ${view === "customers" ? "customers-main" : ""} ${view === "storefront" ? "storefront-main" : ""} ${view === "team" ? "team-main" : ""}`}>
-        {view !== "storefront" && <div className={`page-heading${view === "overview" ? " overview-heading" : view === "pos" || view === "transactions" || view === "products" || view === "inventory" || view === "purchases" || view === "customers" || view === "finance" || view === "team" ? " operations-heading" : ""}`} data-tour="page-heading"><div className="page-title-group"><PageArt view={view}/><div><div className="eyebrow">{view === "overview" ? (activeToday === DEMO_DATE ? ui("MINGGU, 18 OKTOBER 2026") : new Date(`${activeToday}T12:00:00`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).toUpperCase()) : `${state.business.name.toUpperCase()} · WORKSPACE`}</div><h1 id="page-title" tabIndex={-1}>{view === "overview" ? <>{ready ? ui(greeting(new Date().getHours())) : ui("Halo")}, {state.business.owner.split(" ")[0]}</> : view === "pos" ? ui("Kasir") : ui(pageNames[view])}</h1><p>{({ overview: ui("Penjualan, stok, dan hasil usahamu hari ini."), pos: ui("Pilih menu, periksa pesanan, lalu catat pembayaran."), transactions: ui("Riwayat penjualan, metode bayar, dan struk."), products: ui("Harga jual, resep, dan HPP setiap menu."), inventory: ui("Sisa stok bahan baku dan batas pesan ulang."), purchases: ui("Belanja bahan dari pemasok."), customers: ui("Data pelanggan, kunjungan, dan poin."), storefront: (lang === "en" ? `${state.business.name} storefront — preview the customer ordering experience.` : `Etalase ${state.business.name} — pratinjau pemesanan pelanggan.`), finance: ui("Pendapatan, HPP, pengeluaran, dan laba."), team: ui("Anggota tim dan hak akses tiap peran.") })[view]}</p></div></div><div className="heading-actions">{view === "overview" ? <><button className="button secondary" onClick={() => go("finance")}><ArrowDownToLine size={15}/>{ui("Lihat laporan")}</button><button className="button primary" onClick={() => go("pos")}><Plus size={17}/>{ui("Transaksi baru")}</button></> : view === "purchases" || view === "inventory" ? <>{view === "inventory" && canManageCatalog && <button className="button secondary" onClick={() => openInventoryEditor()}><Plus size={16}/>{ui("Tambah bahan")}</button>}<button className="button primary" disabled={!canRecordOperations} onClick={() => open("purchase")}><Plus size={17}/>{ui("Catat pembelian")}</button></> : view === "products" && canManageCatalog ? <button className="button primary" onClick={() => openProductEditor()}><Plus size={16}/>{ui("Tambah menu")}</button> : view === "team" && mode === "cloud" && user?.role === "owner" ? <button className="button primary" onClick={() => open("invite")}><UserPlus size={16}/>{ui("Undang anggota")}</button> : view === "finance" ? <><button className="button secondary" onClick={downloadCsv}><ArrowDownToLine size={16}/>{ui("Ekspor CSV")}</button><button className="button primary" disabled={!canRecordOperations} onClick={() => open("expense")}><Plus size={16}/>{ui("Catat pengeluaran")}</button></> : view === "transactions" ? <button className="button secondary" onClick={downloadCsv}><ArrowDownToLine size={16}/>{ui("Ekspor transaksi")}</button> : view === "customers" ? <button className="button primary" disabled={!canManageCustomers} onClick={() => open("customer")}><Plus size={16}/>{ui("Tambah pelanggan")}</button> : view === "pos" ? <button className="button voice-button" disabled={!canRecordOperations} onClick={() => { voiceConsumedGuard.current = false; setVoiceConsumed(false); setVoiceText(""); invalidateVoicePreview(); open("voice"); }}><Mic size={17}/>{mode === "local" ? ui("Ketik / suara") : ui("Catat pakai suara")}<AiBadge/></button> : null}</div></div>}
+        {view !== "overview" && view !== "storefront" && <div className="page-heading operations-heading" data-tour="page-heading"><div className="page-title-group"><PageArt view={view}/><div><div className="eyebrow">{`${state.business.name.toUpperCase()} · WORKSPACE`}</div><h1 id="page-title" tabIndex={-1}>{ui(pageNames[view])}</h1><p>{({ pos: ui("Pilih menu, periksa pesanan, lalu catat pembayaran."), transactions: ui("Riwayat penjualan, metode bayar, dan struk."), products: ui("Harga jual, resep, dan HPP setiap menu."), inventory: ui("Sisa stok bahan baku dan batas pesan ulang."), purchases: ui("Belanja bahan dari pemasok."), customers: ui("Data pelanggan, kunjungan, dan poin."), finance: ui("Pendapatan, HPP, pengeluaran, dan laba."), team: ui("Anggota tim dan hak akses tiap peran.") })[view]}</p></div></div><div className="heading-actions">{view === "purchases" || view === "inventory" ? <>{view === "inventory" && canManageCatalog && <button className="button secondary" onClick={() => openInventoryEditor()}><Plus size={16}/>{ui("Tambah bahan")}</button>}<button className="button primary" disabled={!canRecordOperations} onClick={() => open("purchase")}><Plus size={17}/>{ui("Catat pembelian")}</button></> : view === "products" && canManageCatalog ? <button className="button primary" onClick={() => openProductEditor()}><Plus size={16}/>{ui("Tambah menu")}</button> : view === "team" && mode === "cloud" && user?.role === "owner" ? <button className="button primary" onClick={() => open("invite")}><UserPlus size={16}/>{ui("Undang anggota")}</button> : view === "finance" ? <><button className="button secondary" onClick={downloadCsv}><ArrowDownToLine size={16}/>{ui("Ekspor CSV")}</button><button className="button primary" disabled={!canRecordOperations} onClick={() => open("expense")}><Plus size={16}/>{ui("Catat pengeluaran")}</button></> : view === "transactions" ? <button className="button secondary" onClick={downloadCsv}><ArrowDownToLine size={16}/>{ui("Ekspor transaksi")}</button> : view === "customers" ? <button className="button primary" disabled={!canManageCustomers} onClick={() => open("customer")}><Plus size={16}/>{ui("Tambah pelanggan")}</button> : view === "pos" ? <button className="button voice-button" disabled={!canRecordOperations} onClick={() => { voiceConsumedGuard.current = false; setVoiceConsumed(false); setVoiceText(""); invalidateVoicePreview(); open("voice"); }}><Mic size={17}/>{mode === "local" ? ui("Ketik / suara") : ui("Catat pakai suara")}<AiBadge/></button> : null}</div></div>}
 
-        {ready && !tour && <WelcomeGuide key={`${guideStorageKey(mode, user?.id, workspaceId)}:${demoRevision}`} storageKey={guideStorageKey(mode, user?.id, workspaceId)} mode={mode} onStart={() => startTour()} onHelp={() => open("guide")}/>}
+        {view !== "overview" && ready && !tour && <WelcomeGuide key={`${guideStorageKey(mode, user?.id, workspaceId)}:${demoRevision}`} storageKey={guideStorageKey(mode, user?.id, workspaceId)} mode={mode} onStart={() => startTour()} onHelp={() => open("guide")}/>}
         {!canRecordOperations && <div className="notice neutral"><ShieldCheck size={18}/><p>{ui("Mode lihat saja untuk peran dapur. Pencatatan penjualan, pembelian, dan pengeluaran tersedia untuk owner, manager, atau kasir.")}</p></div>}
 
         {view === "overview" && <>
-          <div className="overview-section-title" data-tour="overview"><h2>{ui("Kinerja usaha")}</h2><div className="date-filter"><CalendarDays size={14}/><select aria-label={ui("Periode ringkasan")} value={period} onChange={event => setPeriod(event.target.value)}><option value="today">{ui("Hari ini,")} {new Date(`${activeToday}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}</option><option value="week">{ui("7 hari terakhir")}</option><option value="month">{ui("30 hari terakhir")}</option></select><ChevronDown size={13}/></div></div>
-          <section className="kpi-grid" aria-label={ui("Ringkasan kinerja")}>{[
-            { label: ui("Total penjualan"), value: currency(revenue), icon: Wallet, change: growth, color: "green", detail: ui("Penjualan kotor tercatat") },
-            { label: ui("Total transaksi"), value: rangeSales.length.toLocaleString(locale), icon: ReceiptText, change: previousSales.length ? (rangeSales.length - previousSales.length) / previousSales.length * 100 : 0, color: "orange", detail: ui("Pesanan berhasil dilayani") },
-            { label: ui("Rata-rata belanja"), value: currency(average), icon: ShoppingBag, change: previousSales.length && previousRevenue ? (average / (previousRevenue / previousSales.length) - 1) * 100 : 0, color: "purple", detail: ui("Di setiap transaksi") },
-            { label: ui("Untung kotor"), value: historicalCurrency(gross), icon: ChartNoAxesCombined, change: gross === null || previousFinancials.grossProfit === null ? null : previousFinancials.grossProfit ? (gross / previousFinancials.grossProfit - 1) * 100 : 0, color: "blue", detail: gross === null ? ui("HPP arsip lama tidak tersedia") : (lang === "en" ? `Margin ${revenue ? (gross / revenue * 100).toFixed(1) : 0}% · Cost at sale` : `Margin ${revenue ? (gross / revenue * 100).toFixed(1).replace(".", ",") : 0}% · HPP saat penjualan`) }
-          ].map((metric, i) => <article className={`kpi-card kpi-${metric.color}`} key={metric.label}><div className="kpi-top"><span>{metric.label}</span><span className={`metric-icon ${metric.color}`}><metric.icon size={16} strokeWidth={1.7}/></span></div><div className="kpi-value-row"><strong>{metric.value}</strong><Sparkline variant={i} color={metric.color === "orange" || metric.color === "blue" ? "var(--saffron)" : "var(--green)"}/></div><div className="kpi-bottom">{metric.change !== null && <Trend value={metric.change}/>}<span>{metric.detail}</span></div></article>)}</section>
-          <div className="dashboard-columns"><div className="dashboard-primary">
-            <section className="panel revenue-panel"><div className="section-heading"><div><h3>{ui("Grafik penjualan")}</h3></div><div className="segmented"><button className={chartPeriod === "week" ? "selected" : ""} aria-pressed={chartPeriod === "week"} onClick={() => setChartPeriod("week")}>{ui("Minggu ini")}</button><button className={chartPeriod === "month" ? "selected" : ""} aria-pressed={chartPeriod === "month"} onClick={() => setChartPeriod("month")}>{ui("Bulan ini")}</button></div></div><div className="chart-summary"><strong>{currency(chartValues.reduce((total, value) => total + value, 0))}</strong><span className="chart-legend"><i/>{ui("Periode ini")} <i className="previous"/>{ui("Periode lalu")}</span></div><RevenueChart values={chartValues} previous={chartPrevious} labels={chartDates.map(date => chartPeriod === "week" ? new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: "short" }) : shortDate(date))}/><div className="chart-footer"><button className="text-button" onClick={() => go("transactions")}>{ui("Lihat detail")}<ArrowRight size={14}/></button></div></section>
-            <section className="panel bestsellers-panel"><SectionHeading title={ui("Menu terlaris")} action={ui("Semua menu")} onAction={() => go("products")}/><div className="table-scroll"><table className="bestsellers-table"><thead><tr><th>{ui("Nama menu")}</th><th>{ui("Terjual")}</th><th>{ui("Penjualan")}</th><th>{ui("Kontribusi")}</th></tr></thead><tbody>{topProducts.slice(0, 4).map((product, i) => <tr key={product.id}><td><div className="table-product"><span className="product-rank">{String(i + 1).padStart(2, "0")}</span><Image src={productImage(product)} alt="" width={39} height={39}/><div><strong>{nameOf(product.name)}</strong><small>{categoryLabel(product.category)}</small></div>{i === 0 && <span className="tiny-best"><TrendingUp size={12}/></span>}</div></td><td>{product.count}<span className="muted"> {ui("porsi")}</span></td><td><strong>{historicalCurrency(product.revenue)}</strong></td><td><div className="contribution"><div><span style={{ width: `${product.revenue === null ? 0 : Math.min(100, product.revenue / Math.max(revenue, 1) * 100)}%` }}/></div><span>{product.revenue === null ? ui("Tidak tersedia") : `${Math.round(product.revenue / Math.max(revenue, 1) * 100)}%`}</span></div></td></tr>)}</tbody></table></div></section>
-          </div><div className="dashboard-secondary">
-            <section className="insight-card"><div className="insight-title"><span><Sparkles size={15}/>Insight</span></div><h3>{topProducts[0]?.count ? ui("Menu terlaris periode ini") : ui("Belum ada penjualan")}</h3><p>{topProducts[0]?.count ? <><strong>{nameOf(topProducts[0].name)}</strong> {ui("terjual")} {topProducts[0].count} {(topProducts[0].count === 1 ? "item" : ui("item"))} {period === "today" ? ui("hari ini") : ui("di periode ini")}{ui(". Pastikan stok bahannya cukup.")}</> : ui("Belum ada menu yang terjual pada periode ini. Catat pesanan untuk melihat pola favorit pelangganmu.")}</p><button onClick={() => { open("assistant"); askAssistant(ui("Menu apa yang paling laris hari ini?")); }}>{ui("Cari peluang lainnya")}<ArrowUpRight size={14}/></button></section>
-            <section className="panel stock-panel"><SectionHeading title={ui("Stok perlu perhatian")}/><p className="stock-subtitle"><span className="amber-dot"/>{lowStock.length} {lowStock.length === 1 ? t("bahan mulai menipis", "ingredient running low") : ui("bahan mulai menipis")}</p><div className="stock-list">{lowStock.slice(0, 3).map((item, i) => <div key={item.id} className="stock-item"><span className={`stock-item-icon stock-${i}`}><Package size={18} strokeWidth={1.5}/></span><div><strong>{nameOf(item.name)}</strong><small>{ui("Tersisa")} {getStock(state, item.id).toLocaleString(locale)} {nameOf(item.unit)}</small></div><Badge tone={getStock(state, item.id) < item.reorderPoint / 2 ? "red" : "amber"}>{getStock(state, item.id) < item.reorderPoint / 2 ? ui("Segera isi") : ui("Menipis")}</Badge></div>)}</div><button className="button secondary stock-action" onClick={() => go("inventory")}>{ui("Cek stok bahan")}<ArrowRight size={14}/></button></section>
-            <section className="panel target-panel"><div className="target-heading"><span className="target-icon"><Target size={18}/></span><h3>{ui("Target harian")}</h3></div><div className="target-values"><strong>{currency(sum(todaySales))}</strong><span>/ {currency(state.dayTarget)}</span></div><div className="target-progress"><span style={{ width: `${Math.min(100, sum(todaySales) / state.dayTarget * 100)}%` }}/></div><p><strong>{Math.round(sum(todaySales) / state.dayTarget * 100)}{ui("% tercapai.")}</strong> {sum(todaySales) >= state.dayTarget ? ui("Target terlampaui.") : (lang === "en" ? `${currency(state.dayTarget - sum(todaySales))} to go.` : `Kurang ${currency(state.dayTarget - sum(todaySales))} lagi.`)}</p></section>
-          </div></div>
-          <div className="dashboard-bottom"><section className="panel transactions-panel"><SectionHeading title={ui("Transaksi terbaru")} action={ui("Lihat semua")} onAction={() => go("transactions")}/>{renderTransactions(true)}</section></div>
-          <div className="dashboard-footer"><span>{mode === "cloud" ? ui("Data usaha tersimpan di cloud") : ui("Data demo · Tersimpan di browser ini")} <ShieldCheck size={12}/></span></div>
+          <header className={overview.heading} data-tour="page-heading">
+            <div>
+              <h1 id="page-title" tabIndex={-1}>{ready ? ui(greeting(new Date().getHours())) : ui("Halo")}, {state.business.owner.split(" ")[0]}</h1>
+              <div className={overview.meta}>
+                <time dateTime={activeToday}>{new Date(activeToday + "T12:00:00").toLocaleDateString(locale, {
+                  weekday: "long", day: "numeric", month: "long", year: "numeric",
+                })}</time>
+                {ready && !tour && <WelcomeGuide compact key={demoRevision} storageKey={guideStorageKey(mode, user?.id, workspaceId)}
+                  mode={mode} onStart={() => startTour()} onHelp={() => open("guide")}/>}
+              </div>
+            </div>
+            <div className={overview.actions}>
+              <button data-tour="assistant" onClick={() => open("assistant")}><MessageCircle size={17}/>{ui("Tanya Laris")}</button>
+              <button onClick={() => go("finance")}><FileText size={16}/>{ui("Lihat laporan")}</button>
+              <button onClick={() => go("pos")}><Plus size={18}/>{ui("Transaksi baru")}</button>
+            </div>
+          </header>
+          <div className={overview.layout}>
+            <section className={overview.sales} data-tour="overview">
+              <SalesSummary sales={salesWindow} current={financials} previous={previousFinancials}
+                period={period} setPeriod={setPeriod}/>
+            </section>
+            <DailyStatus state={state} products={products} todayTotal={todayFinancials.revenue} lowStock={lowStock} nameOf={nameOf}
+              onInventory={() => go("inventory")}
+              onPurchase={canRecordOperations ? id => { setPurchaseItem(id); open("purchase"); } : undefined}
+              onSettings={canManageBusiness ? () => open("settings") : undefined}/>
+            <RecentSales sales={rangeSales} customerLabel={customerLabel} paymentLabel={ui}
+              onReceipt={sale => { setReceipt(sale); open("receipt"); }} onAll={() => go("transactions")}/>
+            <BestSellers products={topProducts} nameOf={nameOf} onProducts={() => go("products")}>
+              <button className={overview.link} onClick={() => {
+                open("assistant");
+                askAssistant(period === "today" ? ui("Menu apa yang paling laris hari ini?")
+                  : period === "week" ? t("Menu apa yang paling laris dalam 7 hari terakhir?", "What sold the most in the last 7 days?")
+                  : t("Menu apa yang paling laris dalam 30 hari terakhir?", "What sold the most in the last 30 days?"));
+              }}>{ui("Tanya soal menu terlaris")}<ArrowUpRight size={14}/></button>
+            </BestSellers>
+          </div>
+          <p className={overview.storage}><ShieldCheck size={14}/>{mode === "cloud" ? ui("Data usaha tersimpan di cloud") : ui("Data demo · Tersimpan di browser ini")}</p>
         </>}
 
         {mode === "cloud" && canRecordOperations && view === "pos" && <QrisPending key={qrisRevision} onPaid={receiveQrisSale} onRequestChange={request => { if (request.id === qrisActiveRequest?.id) trackQrisRequest(request); }}/>}
@@ -1649,7 +1659,7 @@ export default function LarisApp({ mode = "local", initialState, today, workspac
         <div role="status" aria-live="polite" aria-atomic="true"><span>{cartCount} {ui("item")}</span><strong>{currency(cartTotal.total)}</strong></div>
         <button className="button primary" aria-controls="pos-cart" onClick={focusCart}><ShoppingBasket size={18}/>{ui("Keranjang & bayar")}<ArrowRight size={16}/></button>
       </div>}
-      <button className="floating-assistant" data-tour="assistant" onClick={() => open("assistant")}><Sparkles size={18}/><span>{ui("Tanya Laris")}</span><span className="assistant-dot"/></button>
+      {view !== "overview" && <button className="floating-assistant" data-tour="assistant" onClick={() => open("assistant")}><Sparkles size={18}/><span>{ui("Tanya Laris")}</span><span className="assistant-dot"/></button>}
     </div>
     {tour && <GuidedTour features={tour.features} onNavigate={previewTourPage} onClose={finishTour}/>}
     {toast && <div className="toast" role="status"><span><Check size={17}/></span>{ui(toast)}<button aria-label={ui("Tutup pemberitahuan")} onClick={() => setToast("")}><X size={15}/></button></div>}

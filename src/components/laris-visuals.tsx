@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { ArrowUpRight, Coffee, Sparkles } from "lucide-react";
+import { type ReactNode } from "react";
+import { Coffee, Sparkles } from "lucide-react";
 import { useLanguage } from "@/components/language";
-import { formatMoney, localeFor } from "@/lib/language";
 import type { View } from "@/lib/laris-guide";
 
 export function LarisMark({ small = false }: { small?: boolean }) {
@@ -31,44 +30,6 @@ export function CafeIllustration() {
     <g transform="rotate(-12 92 101)"><rect x="62" y="84" width="57" height="47" rx="9" fill="var(--surface)" stroke="var(--green-soft)"/><path d="M79 99h18v11a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V99Z" fill="var(--saffron)"/><path d="M97 102h3a5 5 0 0 1 0 10h-3" stroke="var(--saffron)" strokeWidth="3"/><path d="M83 94c-4-5 4-4 0-9m7 9c-4-5 4-4 0-9" stroke="var(--green-ink)" strokeWidth="1.5" strokeLinecap="round"/></g>
     <circle cx="328" cy="67" r="21" fill="var(--saffron)" stroke="var(--saffron-dark)" strokeWidth="2"/><circle cx="328" cy="67" r="15" stroke="var(--saffron-dark)"/><path d="m321 67 5 5 9-11" stroke="var(--saffron-heading)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
   </svg></div>;
-}
-
-const decimalOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
-const decimals = {
-  id: new Intl.NumberFormat(localeFor("id"), decimalOptions),
-  en: new Intl.NumberFormat(localeFor("en"), decimalOptions),
-};
-
-function smoothPath(points: [number, number][]) {
-  return points.map((point, i, all) => {
-    if (i === 0) return `M ${point[0]} ${point[1]}`;
-    const prev = all[i - 1], before = all[i - 2] || prev, after = all[i + 1] || point;
-    return `C ${prev[0] + (point[0] - before[0]) / 6} ${prev[1] + (point[1] - before[1]) / 6}, ${point[0] - (after[0] - prev[0]) / 6} ${point[1] - (after[1] - prev[1]) / 6}, ${point[0]} ${point[1]}`;
-  }).join(" ");
-}
-
-export function RevenueChart({ values, previous, labels }: { values: number[]; previous: number[]; labels: string[] }) {
-  const { lang, t } = useLanguage();
-  const gradient = useId();
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.ceil(Math.max(...values, ...previous, 1) / 1000000) * 1000000;
-  const points = values.map((value, i): [number, number] => [54 + (i * 596) / Math.max(values.length - 1, 1), 174 - (value / max) * 143]);
-  const lastPoints = previous.map((value, i): [number, number] => [54 + (i * 596) / Math.max(previous.length - 1, 1), 174 - (value / max) * 143]);
-  const path = smoothPath(points);
-  return <div className="revenue-chart"><svg viewBox="0 0 690 218" role="img" aria-label={`${t("Grafik penjualan", "Sales chart")}: ${labels.map((label, i) => `${label} ${formatMoney(values[i], lang)}`).join(", ")}`}>
-    <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--green)" stopOpacity=".21"/><stop offset="100%" stopColor="var(--green)" stopOpacity="0"/></linearGradient></defs>
-    {[0, 1, 2, 3].map(i => <g key={i}><line x1="54" x2="655" y1={31 + i * 47.66} y2={31 + i * 47.66} stroke="var(--border)" strokeDasharray="3 4"/><text x="0" y={35 + i * 47.66} fill="var(--muted)" fontSize="10.5">{i === 3 ? "Rp0" : `${decimals[lang].format(max * (3 - i) / 3_000_000)}${t(" jt", "M")}`}</text></g>)}
-    <path d={`${path} L650 175 L54 175 Z`} fill={`url(#${gradient})`}/><path d={smoothPath(lastPoints)} stroke="var(--green-soft)" strokeWidth="2" strokeDasharray="5 5" fill="none"/>
-    <path d={path} stroke="var(--green)" strokeWidth="2.8" fill="none" strokeLinecap="round"/>
-    {points.map(([x,y], i) => <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}><rect x={x - 25} y="10" width="50" height="177" fill="transparent"/><circle cx={x} cy={y} r={hover === i ? 5 : 3} fill="var(--surface)" stroke="var(--green)" strokeWidth="2"/><text x={x} y="205" textAnchor="middle" fill="var(--muted)" fontSize="10.5">{labels[i]}</text>{hover === i && <g><rect x={Math.min(Math.max(x - 59, 42), 550)} y={Math.max(y - 38, 0)} width="112" height="27" rx="6" fill="var(--green-dark)"/><text x={Math.min(Math.max(x - 59, 42), 550) + 56} y={Math.max(y - 38, 0) + 18} fill="var(--surface)" fontSize="11" textAnchor="middle">{formatMoney(values[i], lang)}</text></g>}</g>)}
-  </svg></div>;
-}
-
-export function Sparkline({ variant = 0, color = "var(--green)" }: { variant?: number; color?: string }) {
-  const fillId = useId();
-  const paths = ["M0 32 9 28 16 31 24 20 32 25 40 15 48 19 56 7 64 13 73 4", "M0 31 9 26 17 29 25 18 33 20 41 12 49 17 57 8 65 11 73 4", "M0 28 9 31 17 21 25 23 33 13 41 17 49 12 57 17 65 6 73 8", "M0 32 9 25 17 29 25 16 33 22 41 15 49 18 57 7 65 13 73 4"];
-  const d = paths[variant % 4];
-  return <svg className="sparkline" viewBox="0 0 76 40" aria-hidden="true"><defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity=".28"/><stop offset="100%" stopColor={color} stopOpacity="0"/></linearGradient></defs><path d={`${d} L73 40 L0 40 Z`} fill={`url(#${fillId})`}/><path d={d} stroke={color} strokeWidth="2.1" fill="none" strokeLinejoin="round" strokeLinecap="round"/></svg>;
 }
 
 export function ScoreRing({ score = 78, small = false }: { score?: number; small?: boolean }) {
@@ -235,7 +196,3 @@ export function PageArt({ view }: { view: View }) {
 }
 
 export function AiBadge() { return <span className="ai-badge"><Sparkles size={11}/> LARIS AI</span>; }
-export function Trend({ value }: { value: number }) {
-  const { lang } = useLanguage();
-  return <span className={`trend ${value < 0 ? "negative" : ""}`}><ArrowUpRight size={12} style={value < 0 ? { transform: "rotate(90deg)" } : undefined}/>{decimals[lang].format(Math.abs(value))}%</span>;
-}

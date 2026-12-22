@@ -230,7 +230,7 @@ const english = new Map<string, string>([
   [". Pastikan stok bahannya cukup.", ". Check that you have enough ingredients."],
   ["Belum ada menu yang terjual pada periode ini. Catat pesanan untuk melihat pola favorit pelangganmu.", "Nothing sold this period. Record orders to discover your customers’ favorites."],
   ["Menu apa yang paling laris hari ini?", "What sold the most today?"],
-  ["Cari peluang lainnya", "Explore more"],
+  ["Tanya soal menu terlaris", "Ask about best sellers"],
   ["Stok perlu perhatian", "Inventory alerts"],
   ["bahan mulai menipis", "ingredients running low"],
   ["Tersisa", "Remaining"],

@@ -168,9 +168,9 @@ export const englishGuide: Record<string, GuideText> = {
   assistant: {
     title: "Ask Laris about your business",
     description: "Ask about sales, popular items or ingredients to reorder.",
-    location: "Ask Laris at the bottom right", keywords: "assistant ai gemini chat insights analysis help",
+    location: "Overview · Ask Laris", keywords: "assistant ai gemini chat insights analysis help",
     steps: [
-      "Select Ask Laris at the bottom right.",
+      "Select Ask Laris at the top of Overview.",
       "Choose a sample question or type your own.",
       "Check the response against your workspace data before acting on it.",
     ],
