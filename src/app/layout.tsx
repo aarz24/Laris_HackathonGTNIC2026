@@ -3,6 +3,9 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { getLanguage } from "@/lib/language-server";
 import { LanguageProvider } from "@/components/language";
 import "./globals.css";
+import "./sales.css";
+import "./operations.css";
+import "./business.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",

@@ -102,8 +102,8 @@ export const guideFeatures: GuideFeature[] = [
   {
     id: "export", title: "Unduh laporan penjualan", view: "transactions", target: "page-heading",
     description: "Ekspor transaksi sebagai CSV untuk dibuka di spreadsheet.",
-    location: "Transaksi → Ekspor transaksi", keywords: "ekspor export csv excel unduh download laporan penjualan spreadsheet",
-    steps: ["Buka Transaksi → Ekspor transaksi, atau Keuangan → Ekspor CSV.", "Simpan file CSV dari browser dan buka di aplikasi spreadsheet.", "Ekspor berisi seluruh transaksi workspace, bukan hanya hasil filter yang sedang terlihat."],
+    location: "Transaksi → Ekspor semua transaksi", keywords: "ekspor export csv excel unduh download laporan penjualan spreadsheet",
+    steps: ["Buka Transaksi → Ekspor semua transaksi, atau Keuangan → Ekspor CSV.", "Simpan file CSV dari browser dan buka di aplikasi spreadsheet.", "Ekspor berisi seluruh transaksi workspace, bukan hanya hasil filter yang sedang terlihat."],
   },
   {
     id: "team", title: "Undang tim & atur akses", view: "team", target: "page-heading",

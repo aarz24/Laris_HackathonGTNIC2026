@@ -47,13 +47,14 @@
   line-height: 1.35;
 }
 .actions button:first-child { background: transparent; color: var(--green-dark); }
+.actions button:first-child:only-child { border: 1px solid #d6ddd6; background: white; }
 .actions button:nth-child(2), .stockItem button {
   background: #fff;
   border: 1px solid #d6ddd6;
 }
-.actions button:last-child { background: var(--green); color: white; }
-.actions button:hover, .stockItem button:hover { background: var(--green-light); }
-.actions button:last-child:hover { background: var(--green-dark); }
+.actions button:not(:first-child):last-child { background: var(--green); color: white; }
+.actions button:first-child:only-child:hover, .actions button:hover, .stockItem button:hover { background: var(--green-light); }
+.actions button:not(:first-child):last-child:hover { background: var(--green-dark); }
 
 .layout {
   display: grid;
@@ -254,7 +255,7 @@
 
 /* The daily goal and ingredient levels stay current in every sales range. */
 .status { display: grid; grid-template-rows: 1fr auto; gap: var(--gap); min-width: 0; }
-@container overview (min-width: 846px) {
+@container workspace (min-width: 846px) {
   .status:not(:has(.progress)) { align-content: start; grid-template-rows: auto auto; }
   .status:not(:has(.stockItem)) { grid-template-rows: auto auto; }
 }
@@ -351,13 +352,13 @@
 .best > .link { margin-top: 6px; }
 .stockItem:last-child, .receipt:last-child { padding-bottom: 5px; }
 
-@container overview (max-width: 1040px) {
+@container workspace (max-width: 1040px) {
   .actions button { padding-inline: 11px; font-size: 12px; }
   .metrics > div + div { padding-left: 12px; }
   .best small { font-size: 11px; }
   .sources { gap: 6px 14px; }
 }
-@container overview (max-width: 845px) {
+@container workspace (max-width: 845px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .status { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
   .best li { font-size: 14px; }
@@ -365,11 +366,11 @@
   .actions { gap: 6px; }
   .actions button { padding-inline: 9px; }
 }
-@container overview (max-width: 615px) {
+@container workspace (max-width: 615px) {
   .layout { --pad: 17px; --gap: 12px; }
   .status { grid-template-columns: minmax(0, 1fr); }
   .heading { margin-bottom: 17px; gap: 11px; }
-  .actions { width: 100%; }
+  .actions:has(> button + button) { width: 100%; }
   .actions button { flex: 1 1 auto; min-height: 41px; padding: 0 6px; gap: 5px; }
   .layout h2 { font-size: 16px; }
   .chart { height: 152px; margin: 18px 9px 38px 0; column-gap: 7px; font-size: 10px; }
@@ -387,13 +388,14 @@
   .goal p { margin-top: 10px; }
   .progress { height: 10px; }
 }
-@container overview (max-width: 465px) {
+@container workspace (max-width: 465px) {
   .metrics { display: flex; flex-direction: column; gap: 8px; }
   .metrics > div { display: grid; grid-template-columns: 42% 1fr; align-items: baseline; }
   .metrics > div + div { border: none; padding: 0; }
   .metrics dd { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 14px; }
   .metrics dd span { font-size: 11px; margin: 0; }
   .actions button:not(:last-child) svg { display: none; }
+  .actions:has(> button:nth-child(3)) button { font-size: 11.5px; padding-inline: 4px; }
   .best small { font-size: 12px; }
   .meta { gap: 0 4px; }
   .total strong { font-size: 30px; }
@@ -404,10 +406,11 @@
   .receipt > span:first-child { grid-row: span 2; }
   .method { grid-area: 2 / 2; text-align: right; padding-right: 23px; }
 }
-@container overview (max-width: 350px) {
+@container workspace (max-width: 350px) {
   .layout { --pad: 13px; }
   .heading h1 { font-size: 28px; }
-  .actions button { font-size: 11px; padding-inline: 3px; }
+  .actions button, .actions:has(> button:nth-child(3)) button { font-size: 11px; padding-inline: 3px; }
+  .actions:has(> button:nth-child(3)) button svg { display: none; }
   .layout h2 { font-size: 15px; }
   .ranges button { padding-inline: 6px; }
   .meta, .metrics dt { font-size: 11px; }
@@ -419,3 +422,5 @@
   .link { font-size: 11px; }
   .chart { font-size: 9px; }
 }
+
+@media print { .actions, .meta > span { display: none; } }

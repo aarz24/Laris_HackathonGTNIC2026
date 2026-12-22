@@ -135,9 +135,9 @@ export const englishGuide: Record<string, GuideText> = {
   export: {
     title: "Download a sales report",
     description: "Export sales as a CSV file for your spreadsheet.",
-    location: "Transactions → Export transactions", keywords: "excel csv export download sales reports spreadsheet",
+    location: "Transactions → Export all transactions", keywords: "excel csv export download sales reports spreadsheet",
     steps: [
-      "Export transactions from Transactions or choose Export CSV in Finances.",
+      "Select Export all transactions in Transactions or Export CSV in Finances.",
       "Save the CSV file and open it in a spreadsheet app.",
       "The export includes all transactions in this workspace, even those hidden by filters.",
     ],
