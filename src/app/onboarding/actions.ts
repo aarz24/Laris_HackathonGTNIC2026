@@ -4,18 +4,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { accountMessages, validationMessage, type AccountMessage } from "@/lib/account-i18n";
 import { isCloudConfigured } from "@/lib/env";
 import { inventory, products } from "@/lib/laris-data";
 import { currentMembership } from "@/lib/repo";
 import { createClient } from "@/lib/supabase/server";
 
-export type OnboardingState = { error?: string };
+export type OnboardingState = { error?: AccountMessage };
 const workspaceInput = z.object({
-  name: z.string().trim().min(2, "Nama usaha minimal 2 karakter.").max(80),
-  owner: z.string().trim().min(2, "Nama pemilik minimal 2 karakter.").max(80),
-  outlet: z.string().trim().min(2, "Nama outlet minimal 2 karakter.").max(80),
+  name: z.string().trim().min(2, "business").max(80),
+  owner: z.string().trim().min(2, "owner").max(80),
+  outlet: z.string().trim().min(2, "outlet").max(80),
   kind: z.enum(["coffee", "restaurant", "bakery", "bar", "other"]),
-  dayTarget: z.number().int().min(1000, "Target harian minimal Rp1.000.").max(1_000_000_000_000),
+  dayTarget: z.number().int("targetStep").min(1000, "target").multipleOf(1000, "targetStep").max(1_000_000_000_000, "targetMax"),
   starter: z.boolean(),
 });
 
@@ -25,12 +26,12 @@ function workspaceSlug(name: string): string {
 }
 
 export async function createWorkspaceAction(_prev: OnboardingState, form: FormData): Promise<OnboardingState> {
-  if (!isCloudConfigured) return { error: "Supabase belum dikonfigurasi." };
+  if (!isCloudConfigured) return { error: accountMessages.unavailable };
   const parsed = workspaceInput.safeParse({
     name: form.get("name"), owner: form.get("owner"), outlet: form.get("outlet"), kind: form.get("kind"),
     dayTarget: Number(form.get("dayTarget")), starter: form.get("starter") === "on",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Data usaha belum valid." };
+  if (!parsed.success) return { error: validationMessage(parsed.error.issues[0]?.message) };
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) redirect("/login");
@@ -53,7 +54,7 @@ export async function createWorkspaceAction(_prev: OnboardingState, form: FormDa
       recipe: product.recipe.map((line) => ({ code: line.itemId, quantity: line.quantity })),
     })) : [],
   });
-  if (error) return { error: error.message };
+  if (error) return { error: accountMessages.workspaceFailed };
   revalidatePath("/");
   redirect("/");
 }

@@ -74,7 +74,7 @@ const isPayment = (value: unknown): value is VoicePaymentMethod => value === "Tu
 const paymentTokens: Record<string, VoicePaymentMethod> = { tunai: "Tunai", cash: "Tunai", qris: "QRIS", transfer: "Transfer" };
 const spokenPayment = (word: string): VoicePaymentMethod | undefined => Object.hasOwn(paymentTokens, word) ? paymentTokens[word] : undefined;
 const builtins: [string, string, string[]][] = [
-  ["kopi-susu", "Es Kopi Susu", ["es kopi susu gula aren", "kopi susu", "es kopsu", "kopsu"]],
+  ["kopi-susu", "Es Kopi Susu", ["iced milk coffee", "es kopi susu gula aren", "kopi susu", "es kopsu", "kopsu"]],
   ["croissant", "Butter Croissant", ["croissant"]],
   ["matcha", "Matcha Latte", ["es matcha", "matcha"]],
   ["americano", "Americano", ["es americano", "es amer", "amer"]],
@@ -82,11 +82,11 @@ const builtins: [string, string, string[]][] = [
   ["cinnamon", "Cinnamon Roll", ["cinnamon", "roti kayu manis"]],
   ["cappuccino", "Cappuccino", ["kapucino"]],
   ["chocolate", "Iced Chocolate", ["es cokelat", "es coklat", "chocolate", "cokelat", "coklat"]],
-  ["tea", "Es Teh Melati", ["teh melati", "iced tea", "es teh manis", "teh manis", "es teh", "tea", "teh"]],
+  ["tea", "Es Teh Melati", ["iced jasmine tea", "teh melati", "iced tea", "es teh manis", "teh manis", "es teh", "tea", "teh"]],
 ];
 const noteAliases: Record<string, string> = {
   "less sugar": "less sugar", "kurang gula": "less sugar", "gula sedikit": "less sugar", "sedikit gula": "less sugar", "kurang manis": "less sugar",
-  "tanpa gula": "tanpa gula", "less ice": "less ice", "sedikit es": "sedikit es", "tanpa es": "tanpa es",
+  "no sugar": "no sugar", "no ice": "no ice", "tanpa gula": "tanpa gula", "less ice": "less ice", "sedikit es": "sedikit es", "tanpa es": "tanpa es",
 };
 const digits = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"];
 function spellNumber(n: number): string {
@@ -98,6 +98,8 @@ function spellNumber(n: number): string {
   return `${n < 200 ? "seratus" : `${digits[Math.floor(n / 100)]} ratus`}${n % 100 ? ` ${spellNumber(n % 100)}` : ""}`;
 }
 const quantities = new Map<string, number>();
+const englishNumbers = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+englishNumbers.forEach((word, index) => quantities.set(word, index + 1));
 for (let n = 1; n <= 999; n++) quantities.set(spellNumber(n), n);
 for (const [word, value] of Object.entries({ sepasang: 2, selusin: 12, lusin: 12, segelas: 1, secangkir: 1, seporsi: 1, sebuah: 1, sebiji: 1 })) quantities.set(word, value);
 for (let n = 1; n <= 83; n++) quantities.set(`${spellNumber(n)} lusin`, n * 12);
@@ -160,20 +162,20 @@ function stripPolite(text: string, index: CatalogIndex): string {
 }
 // Decimal commas/points and signed/scientific numbers survive until quantity validation.
 function clauses(text: string): string[] {
-  return text.split(/(?<!\d),(?!\d)|(?<=\d),(?!\d)|(?<!\d),(?=\d)|[;\n]+|\.(?!\d)(?=\s|$)|\s+(?:dan|&|\+)\s+/i).map(value => value.trim()).filter(Boolean);
+  return text.split(/(?<!\d),(?!\d)|(?<=\d),(?!\d)|(?<!\d),(?=\d)|[;\n]+|\.(?!\d)(?=\s|$)|\s+(?:dan|and|&|\+)\s+/i).map(value => value.trim()).filter(Boolean);
 }
 function paymentReview(raw: readonly string[]): VoicePaymentReview {
   if (!raw.length) return { status: "unspecified", method: "Tunai", raw: [] };
   const methods = new Set<VoicePaymentMethod>();
   let unclear = false;
   for (const fragment of raw) {
-    if (/(?:\b(?:bayar|pembayaran|pakai|via|dengan|atau|dan)|[&+])\s*$/i.test(fragment)) unclear = true;
-    const words = normalize(fragment).replace(/^(?:bayar|pembayaran|pakai|via|dengan)\b\s*/, "").replace(/^(?:pakai|dengan)\b\s*/, "").split(/\s+/);
+    if (/(?:\b(?:bayar|pembayaran|pakai|via|dengan|pay|payment|atau|dan)|[&+])\s*$/i.test(fragment)) unclear = true;
+    const words = normalize(fragment).replace(/^(?:bayar|pembayaran|pakai|via|dengan|pay|payment)\b\s*/, "").replace(/^(?:pakai|dengan)\b\s*/, "").split(/\s+/);
     let found = false;
     for (const word of words) {
       const method = spokenPayment(word);
       if (method) { methods.add(method); found = true; }
-      else if (!/^(?:dan|atau|&|\+|bayar|pembayaran|pakai|via|dengan)$/.test(word)) unclear = true;
+      else if (!/^(?:dan|and|or|atau|&|\+|bayar|pembayaran|pakai|via|dengan|pay|payment)$/.test(word)) unclear = true;
     }
     if (!found) unclear = true;
   }
@@ -186,11 +188,11 @@ function extractPayment(clause: string, index: CatalogIndex): { order: string; f
   const matches = [...clause.matchAll(/\S+/g)];
   const tokens = matches.map(match => normalize(match[0]));
   const protectedAt = protectedTokens(tokens, index);
-  const marker = tokens.findIndex((word, i) => !protectedAt.has(i) && /^(?:bayar|pembayaran|pakai|via|dengan)$/.test(word));
+  const marker = tokens.findIndex((word, i) => !protectedAt.has(i) && /^(?:bayar|pembayaran|pakai|via|dengan|pay|payment)$/.test(word));
   if (marker >= 0) {
     const start = matches[marker].index!;
     const tail = clause.slice(start);
-    return { order: clause.slice(0, start).trim(), fragments: tail.split(/\s+(?=(?:bayar|pembayaran|pakai|via|dengan)\b)(?!pakai\s|dengan\s)/i).filter(Boolean) };
+    return { order: clause.slice(0, start).trim(), fragments: tail.split(/\s+(?=(?:bayar|pembayaran|pakai|via|dengan|pay|payment)\b)(?!pakai\s|dengan\s)/i).filter(Boolean) };
   }
   let start = tokens.length;
   while (start > 0 && !protectedAt.has(start - 1) && spokenPayment(tokens[start - 1])) start--;
@@ -519,13 +521,13 @@ export function interpretVoiceOrder(text: string | null, value: unknown, catalog
   }
   const remainder = [...source].map((char, i) => occupied.has(i) ? " " : char).join("");
   // Connectors may fall between source fragments. Menu words, modifiers and numbers may not disappear.
-  if (remainder.replace(/\b(?:dan|sama|lalu|kemudian)\b/g, "").replace(/[\s,;.?!&+]/g, "")) throw new VoiceOrderError("invalid-proposal", "Ada bagian pesanan yang belum ditinjau.");
+  if (remainder.replace(/\b(?:dan|and|sama|lalu|kemudian)\b/g, "").replace(/[\s,;.?!&+]/g, "")) throw new VoiceOrderError("invalid-proposal", "Ada bagian pesanan yang belum ditinjau.");
   const index = catalogIndex(catalog);
   const lines = proposed.review.lines.map(line => {
     const normalized = normalize(line.raw);
     // A connector can belong to either adjacent source fragment. Strip only one
     // for parsing, never a catalogue-name token or the evidence shown for review.
-    const fragment = protectedTokens(normalized.split(" "), index).has(0) ? line.raw : normalized.replace(/^(?:dan|sama|lalu|kemudian|&|\+)\s+/, "");
+    const fragment = protectedTokens(normalized.split(" "), index).has(0) ? line.raw : normalized.replace(/^(?:dan|and|sama|lalu|kemudian|&|\+)\s+/, "");
     const whole = parseLine(fragment, line.id, index);
     // Exact catalogue phrases can themselves contain connectors. All other
     // fragments still pass through the multi-order and payment boundary checks.

@@ -9,6 +9,7 @@ export type ShowcaseOrder = {
   unresolved: string[];
   source: "local" | "gemini";
   explanation: string;
+  reason?: "preference" | "coffee" | "price" | "availability";
   preferredId: string | null;
   swapId?: string;
   ranking?: "price" | "similarity";

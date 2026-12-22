@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { isCloudConfigured, serverEnv, type AppMode } from "@/lib/env";
+import type { Language } from "@/lib/language";
 import { createClient } from "@/lib/supabase/server";
 
 // Basic per-instance, in-memory fixed-window rate limiting. Good enough for a
@@ -72,6 +73,7 @@ export async function aiRateLimit(
   request: NextRequest,
   feature: "ask" | "parse-order" | "scan-receipt",
   mode: AppMode,
+  lang: Language = "id",
 ): Promise<NextResponse | null> {
   const who = await identity(request, mode);
   const demoVoice = mode === "local" && feature === "parse-order" && serverEnv().demoVoiceAi;
@@ -90,7 +92,7 @@ export async function aiRateLimit(
   }
   if (verdict.allowed) return null;
   return NextResponse.json(
-    { error: "Terlalu banyak permintaan AI. Tunggu sebentar lalu coba lagi." },
+    { error: lang === "en" ? "Too many AI requests. Wait a moment and try again." : "Terlalu banyak permintaan AI. Tunggu sebentar lalu coba lagi." },
     { status: 429, headers: { "Retry-After": String(verdict.retryAfterSeconds) } },
   );
 }
